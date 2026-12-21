@@ -926,9 +926,11 @@ export const InstantMeetRoom: React.FC<InstantMeetRoomProps> = ({
         </main>
       ) : (
       <main
-        className={`flex-1 p-2.5 sm:p-4 overflow-y-auto grid gap-2.5 sm:gap-4 min-h-0 ${
+        className={`flex-1 p-2.5 sm:p-4 overflow-y-auto grid auto-rows-fr gap-2.5 sm:gap-4 min-h-0 ${
           participantCount <= 1
-            ? 'grid-cols-1 max-w-3xl mx-auto w-full'
+            ? 'grid-cols-1 max-w-4xl mx-auto w-full'
+            : participantCount === 2
+            ? 'grid-cols-1 sm:grid-cols-2'
             : participantCount <= 4
             ? 'grid-cols-2'
             : 'grid-cols-2 lg:grid-cols-3'
@@ -936,7 +938,7 @@ export const InstantMeetRoom: React.FC<InstantMeetRoomProps> = ({
       >
         {/* Local Tile */}
         <div
-          className={`relative bg-[#1E293B] rounded-2xl flex flex-col items-center justify-center overflow-hidden transition-all ${
+          className={`relative bg-[#3c4043] rounded-2xl flex flex-col items-center justify-center overflow-hidden transition-all h-full ${
             activeSpeakers[roomRef.current?.localParticipant?.identity || '']
               ? 'border-2 border-[#8ab4f8] ring-2 ring-[#8ab4f8]/40'
               : 'border border-slate-700/80'
@@ -953,7 +955,7 @@ export const InstantMeetRoom: React.FC<InstantMeetRoomProps> = ({
           ) : camOn ? (
             <video ref={localVideoRef} autoPlay muted playsInline className="w-full h-full object-cover" />
           ) : (
-            <div className="w-16 h-16 rounded-2xl bg-indigo-600 flex items-center justify-center text-2xl font-bold">
+            <div className="w-20 h-20 rounded-full bg-[#8ab4f8] text-[#202124] flex items-center justify-center text-3xl font-semibold">
               {(displayName || 'Y')[0].toUpperCase()}
             </div>
           )}
@@ -1137,53 +1139,8 @@ export const InstantMeetRoom: React.FC<InstantMeetRoomProps> = ({
               </div>
             )}
           </div>
-          <div className="relative">
-            <button
-              onClick={() => {
-                if (!captionsOn) {
-                  setCaptionsOn(true);
-                  setShowLangMenu(true);
-                } else {
-                  setShowLangMenu((v) => !v);
-                }
-              }}
-              className={`w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center cursor-pointer transition-colors ${
-                captionsOn ? 'bg-[#8ab4f8] text-[#202124]' : 'bg-[#3c4043] hover:bg-[#4a4e52] text-white'
-              }`}
-              title="Live Captions & Translation"
-            >
-              <Captions className="w-5 h-5" />
-            </button>
-            {showLangMenu && (
-              <div className="absolute bottom-14 left-1/2 -translate-x-1/2 bg-[#2d2e30] border border-slate-700 rounded-2xl p-2 w-40 shadow-2xl z-50 space-y-1">
-                <div className="text-[10px] font-semibold text-slate-400 px-2 py-0.5 uppercase">Translate to</div>
-                {['English', 'Hindi', 'Spanish', 'French', 'German', 'Japanese'].map((lang) => (
-                  <button
-                    key={lang}
-                    onClick={() => {
-                      setTargetLang(lang);
-                      setCaptionsOn(true);
-                      setShowLangMenu(false);
-                    }}
-                    className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs cursor-pointer ${
-                      targetLang === lang && captionsOn ? 'bg-[#8ab4f8] text-[#202124] font-semibold' : 'text-slate-200 hover:bg-white/10'
-                    }`}
-                  >
-                    {lang}
-                  </button>
-                ))}
-                <button
-                  onClick={() => {
-                    setCaptionsOn(false);
-                    setCaptionLine(null);
-                    setShowLangMenu(false);
-                  }}
-                  className="w-full text-left px-2.5 py-1.5 rounded-lg text-xs text-rose-400 hover:bg-white/10 cursor-pointer border-t border-slate-700 mt-1 pt-1.5"
-                >
-                  Turn off captions
-                </button>
-              </div>
-            )}
+          <div className="hidden">
+            {/* Translation & Captions removed */}
           </div>
           <button
             onClick={() => {

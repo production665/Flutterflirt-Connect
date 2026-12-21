@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { X, User as UserIcon } from 'lucide-react';
+import React, { useState, useRef } from 'react';
+import { X, User as UserIcon, Camera } from 'lucide-react';
 import { apiRequest } from '../api';
 import { User } from '../types';
 
@@ -14,7 +14,42 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ user, onClose, onUpd
   const [title, setTitle] = useState(user.title || '');
   const [statusEmoji, setStatusEmoji] = useState(user.status_emoji || '💻');
   const [statusText, setStatusText] = useState(user.status_text || '');
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(user.avatar_url || null);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [loading, setLoading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingAvatar(true);
+    try {
+      const me = await apiRequest<{ workspaces?: { id: string }[] }>('/auth/me');
+      const wsId = me.workspaces?.[0]?.id;
+      if (!wsId) throw new Error('No workspace found');
+      const presign = await apiRequest<{ file_id: string; upload_url: string }>('/files/upload-url', {
+        method: 'POST',
+        body: JSON.stringify({
+          workspace_id: wsId,
+          filename: file.name,
+          mime_type: file.type || 'image/jpeg',
+          size_bytes: file.size,
+        }),
+      });
+      await fetch(presign.upload_url, {
+        method: 'PUT',
+        headers: { 'Content-Type': file.type || 'image/jpeg' },
+        body: file,
+      });
+      await apiRequest(`/files/${presign.file_id}/complete`, { method: 'POST' });
+      const base = (import.meta as any).env?.VITE_API_URL || 'https://flutterflirt-connect-1.onrender.com/api/v1';
+      setAvatarUrl(`${base}/files/${presign.file_id}/download`);
+    } catch (err) {
+      console.error('Avatar upload failed:', err);
+    } finally {
+      setUploadingAvatar(false);
+    }
+  };
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -27,6 +62,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ user, onClose, onUpd
           title: title || null,
           status_emoji: statusEmoji || null,
           status_text: statusText || null,
+          avatar_url: avatarUrl,
         }),
       });
       onUpdated(updated);
@@ -52,6 +88,33 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ user, onClose, onUpd
         </div>
 
         <form onSubmit={handleSave} className="p-6 space-y-4">
+          <div className="flex items-center gap-4">
+            <div className="relative w-16 h-16 rounded-2xl bg-indigo-600 flex items-center justify-center overflow-hidden text-white font-bold text-2xl shrink-0">
+              {avatarUrl ? (
+                <img src={avatarUrl} alt="Avatar" className="w-full h-full object-cover" />
+              ) : (
+                (fullName || user.email || 'U')[0].toUpperCase()
+              )}
+            </div>
+            <div>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handleAvatarUpload}
+                className="hidden"
+              />
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={uploadingAvatar}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              >
+                <Camera className="w-3.5 h-3.5" />
+                {uploadingAvatar ? 'Uploading to S3...' : 'Upload Profile Photo'}
+              </button>
+            </div>
+          </div>
           <div>
             <label className="block text-xs font-semibold text-slate-600 uppercase mb-1">Full Name</label>
             <input

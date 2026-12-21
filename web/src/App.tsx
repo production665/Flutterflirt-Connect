@@ -888,7 +888,13 @@ export const App: React.FC = () => {
                   {selectedChannel.type === 'private' ? (
                     <Lock className="w-4 h-4 text-slate-500" />
                   ) : selectedChannel.type === 'dm' ? (
-                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block mr-1"></span>
+                    <span
+                      className={`w-2.5 h-2.5 rounded-full inline-block mr-1 ${
+                        selectedChannel.dm_users?.some((u: any) => u.is_online || u.status === 'online')
+                          ? 'bg-emerald-500'
+                          : 'bg-slate-400'
+                      }`}
+                    ></span>
                   ) : (
                     <Hash className="w-4 h-4 text-slate-500" />
                   )}

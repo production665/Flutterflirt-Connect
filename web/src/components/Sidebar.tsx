@@ -438,7 +438,13 @@ export const ChannelsSidebar: React.FC<ChannelsSidebarProps> = ({
                   }`}
                 >
                   <div className="flex items-center gap-2 truncate">
-                    <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block flex-shrink-0" />
+                    <span
+                      className={`w-2 h-2 rounded-full inline-block flex-shrink-0 ${
+                        dm.dm_users?.some((u: any) => u.is_online || u.status === 'online')
+                          ? 'bg-emerald-500'
+                          : 'bg-slate-500'
+                      }`}
+                    />
                     <span className={`truncate ${hasUnread ? 'font-bold text-white' : ''}`}>
                       {names}
                     </span>
