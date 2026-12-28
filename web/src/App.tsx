@@ -20,6 +20,7 @@ import { WorkspaceAdminModal } from './components/WorkspaceAdminModal';
 import { ProfilePanel } from './components/ProfilePanel';
 import { CollaborationHubModal } from './components/CollaborationHubModal';
 import { PollsModal } from './components/PollsModal';
+import { Toaster } from './components/Toaster';
 import { HuddlesView } from './components/HuddlesView';
 import { DirectoriesView } from './components/DirectoriesView';
 import { HuddleWidget } from './components/HuddleWidget';
@@ -1396,6 +1397,7 @@ export const App: React.FC = () => {
           </div>
         </div>
       )}
+      <Toaster />
     </div>
   );
 };
