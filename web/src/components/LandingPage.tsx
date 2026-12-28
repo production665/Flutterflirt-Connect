@@ -45,9 +45,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
           <div className="flex items-center gap-6 md:gap-10 min-w-0">
             <div className="flex items-center gap-2 cursor-pointer flex-shrink-0">
-              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-md shadow-indigo-600/20">
-                <Zap className="w-4 h-4" />
-              </div>
+              <img src="/logo.png" alt="FlutterFlirt Connect" className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl shadow-md shadow-indigo-600/20 object-cover" />
               <span className="font-bold text-base sm:text-lg tracking-tight text-slate-900 whitespace-nowrap">
                 FlutterFlirt <span className="text-indigo-600">Connect</span>
               </span>
@@ -501,9 +499,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         <div className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8 pb-8 border-b border-slate-200">
           <div className="sm:col-span-2 md:col-span-1">
             <div className="flex items-center gap-2 mb-3">
-              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-md shadow-indigo-600/20">
-                <Zap className="w-4 h-4" />
-              </div>
+              <img src="/logo.png" alt="FlutterFlirt Connect" className="w-8 h-8 rounded-xl shadow-md shadow-indigo-600/20 object-cover" />
               <span className="font-bold text-base tracking-tight text-slate-900">
                 FlutterFlirt <span className="text-indigo-600">Connect</span>
               </span>
