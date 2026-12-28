@@ -68,8 +68,19 @@ export async function apiRequest<T = any>(
     throw new Error(errMsg);
   }
   const method = (options.method || 'GET').toUpperCase();
-  if ((method === 'PATCH' || method === 'DELETE') && !path.includes('/read')) {
-    toast.success(method === 'DELETE' ? 'Deleted successfully' : 'Saved successfully');
+  if (
+    (method === 'POST' || method === 'PATCH' || method === 'PUT' || method === 'DELETE') &&
+    !path.includes('/read') &&
+    !path.includes('/auth/refresh') &&
+    !path.includes('/token')
+  ) {
+    toast.success(
+      method === 'DELETE'
+        ? 'Deleted successfully'
+        : method === 'PATCH' || method === 'PUT'
+        ? 'Updated successfully'
+        : 'Done!'
+    );
   }
   return data;
 }
