@@ -155,6 +155,7 @@ export const App: React.FC = () => {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [showAdminConsole, setShowAdminConsole] = useState(false);
   const [showHub, setShowHub] = useState(false);
+  const [reconnecting, setReconnecting] = useState(false);
   const [showPolls, setShowPolls] = useState(false);
   const [activeNav, setActiveNav] = useState<'home' | 'dms' | 'huddles' | 'directories'>('home');
   const [pendingInviteToken, setPendingInviteToken] = useState<string | null>(() => {
@@ -339,6 +340,10 @@ export const App: React.FC = () => {
       transports: ['websocket', 'polling'],
     });
     socketRef.current = socket;
+
+    socket.on('connect', () => setReconnecting(false));
+    socket.on('disconnect', () => setReconnecting(true));
+    socket.on('connect_error', () => setReconnecting(true));
 
     socket.on('message.new', (msg: Message) => {
       if (selectedChannel && msg.channel_id === selectedChannel.id) {
@@ -1453,6 +1458,11 @@ export const App: React.FC = () => {
         </div>
       )}
       <Toaster />
+      {reconnecting && (
+        <div className="fixed top-0 inset-x-0 z-[9998] bg-amber-100 border-b border-amber-300 text-amber-900 text-xs font-semibold py-1.5 px-4 text-center shadow-sm">
+          Reconnecting to real-time server...
+        </div>
+      )}
     </div>
   );
 };
