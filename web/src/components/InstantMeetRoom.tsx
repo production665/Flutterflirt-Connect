@@ -1018,12 +1018,12 @@ export const InstantMeetRoom: React.FC<InstantMeetRoomProps> = ({
         ).map((peer) => (
           <div
             key={peer.identity}
-            className={`relative bg-[#1E293B] border border-slate-700/80 rounded-2xl flex flex-col items-center justify-center overflow-hidden ${
+            className={`relative bg-[#3c4043] border border-white/5 rounded-2xl flex flex-col items-center justify-center overflow-hidden ${
               peer.isScreenShare
                 ? 'min-h-[220px] lg:col-span-3 lg:order-first bg-black'
                 : hasPresenter
                 ? 'aspect-video self-center max-h-48'
-                : 'min-h-[220px]'
+                : 'aspect-square max-h-[360px] w-full mx-auto'
             }`}
           >
             {peer.audioTrack && (
@@ -1046,7 +1046,7 @@ export const InstantMeetRoom: React.FC<InstantMeetRoomProps> = ({
                 className={`w-full h-full ${peer.isScreenShare ? 'object-contain bg-black' : 'object-cover'}`}
               />
             ) : (
-              <div className="w-16 h-16 rounded-2xl bg-emerald-600 flex items-center justify-center text-2xl font-bold">
+              <div className="w-20 h-20 rounded-full bg-emerald-600 flex items-center justify-center text-3xl font-medium text-white">
                 {(peer.name || 'G')[0].toUpperCase()}
               </div>
             )}
