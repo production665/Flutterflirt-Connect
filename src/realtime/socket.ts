@@ -76,9 +76,9 @@ export function createRealtime(http: HttpServer) {
     socket.on('meet.request_join', (payload: { roomId: string; name: string }) => {
       const { roomId, name } = payload || {};
       let room = meetRooms.get(roomId);
-      if (!room && roomId?.startsWith('huddle-')) {
+      if (!room) {
         const peers = new Map<string, string>();
-        peers.set(socket.id, name || 'Member');
+        peers.set(socket.id, name || (roomId?.startsWith('huddle-') ? 'Member' : 'Host'));
         room = { hostSocketId: socket.id, peers, blockedNames: new Set() };
         meetRooms.set(roomId, room);
         socket.join(`meet:${roomId}`);
@@ -86,10 +86,6 @@ export function createRealtime(http: HttpServer) {
           roomId,
           peers: Array.from(room.peers.entries()).map(([id, n]) => ({ id, name: n })),
         });
-        return;
-      }
-      if (!room) {
-        socket.emit('meet.error', { message: 'Meeting not found or has ended.' });
         return;
       }
       if (room.blockedNames.has((name || '').trim().toLowerCase())) {
