@@ -502,12 +502,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </span>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-5">
-            <button
-              onClick={() => setShowTerms(true)}
-              className="hover:text-indigo-600 font-medium transition-colors cursor-pointer"
+            <a
+              href="/terms"
+              className="hover:text-indigo-600 font-medium transition-colors"
             >
               Terms & Conditions
-            </button>
+            </a>
             <a href="mailto:info@flutterflirt.com" className="hover:text-indigo-600 font-medium transition-colors">
               info@flutterflirt.com
             </a>

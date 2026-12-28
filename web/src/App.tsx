@@ -21,6 +21,7 @@ import { ProfilePanel } from './components/ProfilePanel';
 import { CollaborationHubModal } from './components/CollaborationHubModal';
 import { PollsModal } from './components/PollsModal';
 import { Toaster } from './components/Toaster';
+import { TermsPage } from './components/TermsPage';
 import { HuddlesView } from './components/HuddlesView';
 import { DirectoriesView } from './components/DirectoriesView';
 import { HuddleWidget } from './components/HuddleWidget';
@@ -549,6 +550,10 @@ export const App: React.FC = () => {
       setInviteError(err.message || 'Invalid or expired invite link');
     }
   };
+
+  if (typeof window !== 'undefined' && window.location.pathname === '/terms') {
+    return <TermsPage />;
+  }
 
   if (instantMeetRoom) {
     return (
