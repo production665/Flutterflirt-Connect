@@ -267,17 +267,37 @@ export const App: React.FC = () => {
       .then((h) => setActiveHuddle(h || null))
       .catch(() => setActiveHuddle(null));
 
-    // Mark channel read
+    // Mark channel read & sync across tabs
+    setChannels((prev) =>
+      prev.map((c) => (c.id === selectedChannel.id ? { ...c, unread: 0 } : c))
+    );
     if (selectedChannel.unread && selectedChannel.unread > 0) {
       apiRequest(`/channels/${selectedChannel.id}/read`, {
         method: 'POST',
         body: JSON.stringify({ seq: 999999 }),
       }).catch(() => { });
-      setChannels((prev) =>
-        prev.map((c) => (c.id === selectedChannel.id ? { ...c, unread: 0 } : c))
-      );
     }
+    try {
+      const bc = new BroadcastChannel('ff_unread_sync');
+      bc.postMessage({ type: 'clear_unread', channelId: selectedChannel.id });
+      bc.close();
+    } catch {}
   }, [selectedChannel?.id]);
+
+  useEffect(() => {
+    let bc: BroadcastChannel | null = null;
+    try {
+      bc = new BroadcastChannel('ff_unread_sync');
+      bc.onmessage = (ev) => {
+        if (ev.data?.type === 'clear_unread' && ev.data?.channelId) {
+          setChannels((prev) =>
+            prev.map((c) => (c.id === ev.data.channelId ? { ...c, unread: 0 } : c))
+          );
+        }
+      };
+    } catch {}
+    return () => bc?.close();
+  }, []);
 
   // Setup WebSocket connection
   useEffect(() => {
