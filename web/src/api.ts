@@ -72,15 +72,25 @@ export async function apiRequest<T = any>(
     (method === 'POST' || method === 'PATCH' || method === 'PUT' || method === 'DELETE') &&
     !path.includes('/read') &&
     !path.includes('/auth/refresh') &&
-    !path.includes('/token')
+    !path.includes('/token') &&
+    !path.includes('/complete') &&
+    !(method === 'POST' && path.endsWith('/messages'))
   ) {
-    toast.success(
-      method === 'DELETE'
-        ? 'Deleted successfully'
-        : method === 'PATCH' || method === 'PUT'
-        ? 'Updated successfully'
-        : 'Done!'
-    );
+    let msg =
+      method === 'DELETE' ? 'Deleted' : method === 'PATCH' || method === 'PUT' ? 'Saved' : 'Success';
+    if (path.includes('/auth/login')) msg = 'Signed in successfully';
+    else if (path.includes('/auth/register')) msg = 'Account created!';
+    else if (path.includes('/auth/me')) msg = 'Profile updated!';
+    else if (path.endsWith('/workspaces')) msg = 'Workspace created!';
+    else if (path.endsWith('/channels')) msg = 'Channel created!';
+    else if (path.includes('/schedule')) msg = 'Message scheduled!';
+    else if (path.includes('/vote')) msg = 'Vote recorded!';
+    else if (path.includes('/polls'))
+      msg = method === 'DELETE' ? 'Poll deleted' : method === 'PATCH' ? 'Poll updated' : 'Poll created!';
+    else if (path.includes('/invites')) msg = 'Invite sent!';
+    else if (path.includes('/workflows'))
+      msg = method === 'DELETE' ? 'Workflow deleted' : 'Workflow created!';
+    toast.success(msg);
   }
   return data;
 }
