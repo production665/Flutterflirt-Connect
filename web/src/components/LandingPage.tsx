@@ -152,7 +152,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         </div>
 
         {/* Slack-Style Workspace Window Mockup */}
-        <div className="max-w-5xl mx-auto mt-12 rounded-2xl border border-slate-200 shadow-2xl overflow-hidden bg-white grid grid-cols-1 md:grid-cols-12">
+        <div className="max-w-5xl mx-auto mt-12 rounded-2xl border border-white/15 shadow-2xl overflow-hidden bg-white grid grid-cols-1 md:grid-cols-12 transition-all duration-300 hover:-translate-y-1">
           {/* Dark-Slate Sidebar */}
           <div className="md:col-span-4 bg-[#1E293B] text-slate-200 p-5 space-y-5">
             <div className="flex items-center justify-between border-b border-slate-700/80 pb-3">
@@ -212,8 +212,38 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         </div>
       </section>
 
+      {/* How It Works (3-Step Gradient Band) */}
+      <section className="py-16 px-6 bg-gradient-to-b from-[#312E81]/10 via-[#EEF2FF]/80 to-[#F8FAFC]">
+        <div className="max-w-6xl mx-auto">
+          <div className="text-center max-w-2xl mx-auto mb-12">
+            <span className="text-xs font-bold uppercase tracking-wider text-indigo-600">How It Works</span>
+            <h2 className="text-3xl font-extrabold text-slate-900 mt-2">
+              Up and running in minutes
+            </h2>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {[
+              { step: '01', title: 'Create a Workspace', desc: 'Set up your organization workspace and invite teammates via email links.' },
+              { step: '02', title: 'Organize Channels & DMs', desc: 'Keep projects focused in public/private channels, threads, and 1:1 DMs.' },
+              { step: '03', title: 'Meet & Huddle Live', desc: 'Launch Google Meet-style video calls or quick audio huddles in one click.' },
+            ].map((item) => (
+              <div
+                key={item.step}
+                className="p-6 rounded-2xl bg-white/90 backdrop-blur border border-indigo-100 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:border-indigo-300"
+              >
+                <span className="inline-block px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-extrabold mb-3">
+                  {item.step}
+                </span>
+                <h3 className="text-base font-bold text-slate-900 mb-1.5">{item.title}</h3>
+                <p className="text-sm text-slate-600 leading-relaxed">{item.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Slack-Style Alternating Feature Sections */}
-      <section id="features" className="py-20 px-6 bg-gradient-to-b from-[#EEF2FF]/60 via-[#F8FAFC] to-[#EEF2FF]/40">
+      <section id="features" className="py-20 px-6 bg-gradient-to-b from-[#F8FAFC] via-[#EEF2FF]/60 to-[#E0E7FF]/50">
         <div className="max-w-6xl mx-auto space-y-20">
         {/* Feature 1: Channels & DMs */}
         <div id="channels" className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
@@ -288,6 +318,26 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </div>
           </div>
         </div>
+        </div>
+      </section>
+
+      {/* Bottom CTA Banner */}
+      <section className="py-16 px-6 bg-gradient-to-r from-[#0F172A] via-[#1E1B4B] to-[#312E81] text-white">
+        <div className="max-w-4xl mx-auto text-center space-y-5">
+          <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
+            Ready to bring your team together?
+          </h2>
+          <p className="text-sm sm:text-base text-slate-300 max-w-xl mx-auto">
+            Start a free workspace on Web or Android and collaborate in real time.
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+            <button
+              onClick={() => (user && workspaces.length > 0 ? onLaunchWorkspace?.(workspaces[0]) : onOpenAuth('register'))}
+              className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-bold text-sm shadow-lg shadow-indigo-500/30 transition-all duration-300 hover:-translate-y-0.5 cursor-pointer"
+            >
+              {user && workspaces.length > 0 ? `Open ${workspaces[0].name}` : 'Get Started Free'} <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
         </div>
       </section>
 
