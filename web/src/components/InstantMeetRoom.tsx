@@ -151,7 +151,7 @@ export const InstantMeetRoom: React.FC<InstantMeetRoomProps> = ({
   // Prevent accidental mobile Back button from leaving the meeting
   useEffect(() => {
     if (stage !== 'in_call') return;
-    sessionStorage.setItem('ff_meet_session', JSON.stringify({ roomId, name: displayName, isHost }));
+    sessionStorage.setItem('ff_meet_session', JSON.stringify({ roomId, name: displayName, isHost: isHost || !!savedSession?.isHost }));
     window.history.pushState({ inMeet: true, roomId }, '', `/meet/${roomId}`);
     const onPopState = () => {
       window.history.pushState({ inMeet: true, roomId }, '', `/meet/${roomId}`);
