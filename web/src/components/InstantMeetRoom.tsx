@@ -778,7 +778,7 @@ export const InstantMeetRoom: React.FC<InstantMeetRoomProps> = ({
       )}
 
       {/* Host Admit / Decline Waiting Room Requests */}
-      {isHost && joinRequests.length > 0 && (
+      {(isHost || savedSession?.isHost) && joinRequests.length > 0 && (
         <div className="fixed top-16 right-4 z-[100] flex flex-col gap-2 max-w-xs w-full">
           {joinRequests.map((req) => (
             <div
