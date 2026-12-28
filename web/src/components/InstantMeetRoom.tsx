@@ -953,16 +953,16 @@ export const InstantMeetRoom: React.FC<InstantMeetRoomProps> = ({
       >
         {/* Local Tile */}
         <div
-          className={`relative bg-[#3c4043] rounded-2xl flex flex-col items-center justify-center overflow-hidden transition-all h-full ${
+          className={`relative bg-[#3c4043] rounded-2xl flex flex-col items-center justify-center overflow-hidden transition-all ${
             activeSpeakers[roomRef.current?.localParticipant?.identity || '']
               ? 'border-2 border-[#8ab4f8] ring-2 ring-[#8ab4f8]/40'
-              : 'border border-slate-700/80'
+              : 'border border-white/5'
           } ${
             screenOn
-              ? 'min-h-[220px] lg:col-span-3 lg:order-first bg-black'
+              ? 'min-h-[220px] w-full h-full lg:col-span-3 lg:order-first bg-black'
               : hasPresenter
-              ? 'aspect-video self-center max-h-48'
-              : 'min-h-[160px] sm:min-h-[220px]'
+              ? 'aspect-video self-center max-h-48 w-full'
+              : 'w-[min(100%,340px)] aspect-square mx-auto self-center'
           }`}
         >
           {screenOn ? (
@@ -1023,7 +1023,7 @@ export const InstantMeetRoom: React.FC<InstantMeetRoomProps> = ({
                 ? 'min-h-[220px] lg:col-span-3 lg:order-first bg-black'
                 : hasPresenter
                 ? 'aspect-video self-center max-h-48'
-                : 'aspect-square max-h-[360px] w-full mx-auto'
+                : 'w-[min(100%,340px)] aspect-square mx-auto self-center'
             }`}
           >
             {peer.audioTrack && (
