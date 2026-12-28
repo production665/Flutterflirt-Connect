@@ -10,8 +10,10 @@ import {
   FolderLock,
   CheckCircle2,
   Lock,
+  Calendar,
 } from 'lucide-react';
 import { User, Workspace } from '../types';
+import { ScheduleMeetingModal } from './ScheduleMeetingModal';
 
 interface LandingPageProps {
   user?: User | null;
@@ -34,6 +36,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   onOpenProfile,
   onInstantMeet,
 }) => {
+  const [showScheduleMeet, setShowScheduleMeet] = React.useState(false);
   return (
     <div className="h-screen overflow-y-auto bg-[#F8FAFC] text-slate-900">
       {/* Top Navbar */}
@@ -165,6 +168,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 <Video className="w-4 h-4 text-indigo-300" /> Start Instant Meeting
               </button>
             )}
+            <button
+              onClick={() => setShowScheduleMeet(true)}
+              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-white font-semibold text-sm shadow-sm transition-all cursor-pointer"
+            >
+              <Calendar className="w-4 h-4 text-indigo-300" /> Schedule Meeting
+            </button>
           </div>
 
           {/* Logged-in Slack-style Workspace Picker */}
@@ -427,6 +436,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </div>
         </div>
       </footer>
+
+      {showScheduleMeet && (
+        <ScheduleMeetingModal onClose={() => setShowScheduleMeet(false)} />
+      )}
     </div>
   );
 };
