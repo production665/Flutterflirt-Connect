@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, Suspense, lazy } from 'react';
 import { io, Socket } from 'socket.io-client';
 import { Hash, Lock, Pin, Star, Headphones, BarChart2, Search, ArrowLeft, ArrowRight, UserPlus, Menu, Shield, Home, MessageSquare, Users } from 'lucide-react';
 import { apiRequest } from './api';
@@ -18,15 +18,21 @@ import { BrowseChannelsModal } from './components/BrowseChannelsModal';
 import { PinnedMessagesModal } from './components/PinnedMessagesModal';
 import { WorkspaceAdminModal } from './components/WorkspaceAdminModal';
 import { ProfilePanel } from './components/ProfilePanel';
-import { CollaborationHubModal } from './components/CollaborationHubModal';
+const CollaborationHubModal = lazy(() =>
+  import('./components/CollaborationHubModal').then((m) => ({ default: m.CollaborationHubModal }))
+);
 import { PollsModal } from './components/PollsModal';
 import { Toaster } from './components/Toaster';
 import { TermsPage } from './components/TermsPage';
 import { HuddlesView } from './components/HuddlesView';
 import { DirectoriesView } from './components/DirectoriesView';
 import { HuddleWidget } from './components/HuddleWidget';
-import { AdminConsoleModal } from './components/AdminConsoleModal';
-import { InstantMeetRoom } from './components/InstantMeetRoom';
+const AdminConsoleModal = lazy(() =>
+  import('./components/AdminConsoleModal').then((m) => ({ default: m.AdminConsoleModal }))
+);
+const InstantMeetRoom = lazy(() =>
+  import('./components/InstantMeetRoom').then((m) => ({ default: m.InstantMeetRoom }))
+);
 
 export const App: React.FC = () => {
   const [user, setUser] = useState<User | null>(null);
@@ -573,16 +579,18 @@ export const App: React.FC = () => {
 
   if (instantMeetRoom) {
     return (
-      <InstantMeetRoom
-        roomId={instantMeetRoom.roomId}
-        isHost={instantMeetRoom.isHost}
-        autoJoin={instantMeetRoom.autoJoin}
-        defaultName={user?.full_name || ''}
-        onExit={() => {
-          setInstantMeetRoom(null);
-          window.history.replaceState({}, '', '/');
-        }}
-      />
+      <Suspense fallback={<div className="h-screen w-screen bg-[#202124]" />}>
+        <InstantMeetRoom
+          roomId={instantMeetRoom.roomId}
+          isHost={instantMeetRoom.isHost}
+          autoJoin={instantMeetRoom.autoJoin}
+          defaultName={user?.full_name || ''}
+          onExit={() => {
+            setInstantMeetRoom(null);
+            window.history.replaceState({}, '', '/');
+          }}
+        />
+      </Suspense>
     );
   }
 
@@ -1289,11 +1297,13 @@ export const App: React.FC = () => {
       )}
 
       {showHub && currentWorkspace && (
-        <CollaborationHubModal
-          workspaceId={currentWorkspace.id}
-          usersMap={usersMap}
-          onClose={() => setShowHub(false)}
-        />
+        <Suspense fallback={null}>
+          <CollaborationHubModal
+            workspaceId={currentWorkspace.id}
+            usersMap={usersMap}
+            onClose={() => setShowHub(false)}
+          />
+        </Suspense>
       )}
 
       {showPolls && selectedChannel && (
@@ -1350,15 +1360,17 @@ export const App: React.FC = () => {
       {showAdminConsole &&
         currentWorkspace &&
         (currentWorkspace.role === 'owner' || currentWorkspace.role === 'admin') && (
-        <AdminConsoleModal
-          workspace={currentWorkspace}
-          currentUser={user}
-          onClose={() => setShowAdminConsole(false)}
-          onWorkspaceUpdated={(ws) => {
-            setCurrentWorkspace(ws);
-            setWorkspaces((prev) => prev.map((w) => (w.id === ws.id ? ws : w)));
-          }}
-        />
+        <Suspense fallback={null}>
+          <AdminConsoleModal
+            workspace={currentWorkspace}
+            currentUser={user}
+            onClose={() => setShowAdminConsole(false)}
+            onWorkspaceUpdated={(ws) => {
+              setCurrentWorkspace(ws);
+              setWorkspaces((prev) => prev.map((w) => (w.id === ws.id ? ws : w)));
+            }}
+          />
+        </Suspense>
       )}
       {instantMeetModal && (
         <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
