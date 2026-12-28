@@ -583,9 +583,31 @@ export const App: React.FC = () => {
 
   if (loadingAuth) {
     return (
-      <div className="h-screen w-screen flex items-center justify-center bg-[#0B0F19] text-white">
-        <div className="w-8 h-8 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" />
-    </div>
+      <div className="h-screen w-screen flex bg-[#F8FAFC] overflow-hidden">
+        <div className="w-64 bg-[#1E293B] p-4 space-y-4 hidden sm:block shrink-0">
+          <div className="h-9 bg-slate-700/70 rounded-xl animate-pulse" />
+          <div className="h-8 bg-slate-700/50 rounded-lg animate-pulse" />
+          <div className="space-y-2 pt-4">
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className="h-7 bg-slate-700/50 rounded-lg animate-pulse" />
+            ))}
+          </div>
+        </div>
+        <div className="flex-1 flex flex-col bg-white p-6 space-y-5">
+          <div className="h-10 w-48 bg-slate-200 rounded-xl animate-pulse" />
+          <div className="space-y-4 pt-2">
+            {[1, 2, 3, 4, 5].map((i) => (
+              <div key={i} className="flex items-start gap-3">
+                <div className="w-9 h-9 rounded-lg bg-slate-200 animate-pulse shrink-0" />
+                <div className="flex-1 space-y-2">
+                  <div className="h-3.5 w-32 bg-slate-200 rounded animate-pulse" />
+                  <div className="h-4 w-3/4 bg-slate-100 rounded animate-pulse" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
     );
   }
 
