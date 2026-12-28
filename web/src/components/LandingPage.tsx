@@ -166,6 +166,50 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               </button>
             )}
           </div>
+
+          {/* Logged-in Slack-style Workspace Picker */}
+          {user && (
+            <div className="max-w-xl mx-auto mt-6 bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 text-left space-y-2.5">
+              <div className="flex items-center justify-between px-1">
+                <span className="text-xs font-bold uppercase tracking-wider text-indigo-200">
+                  Workspaces for {user.email}
+                </span>
+                {onCreateWorkspace && (
+                  <button
+                    onClick={onCreateWorkspace}
+                    className="text-xs font-semibold text-indigo-200 hover:text-white cursor-pointer"
+                  >
+                    + New Workspace
+                  </button>
+                )}
+              </div>
+              {workspaces.length === 0 ? (
+                <div className="text-xs text-slate-300 px-1 py-2">No workspaces yet. Create one to get started!</div>
+              ) : (
+                <div className="divide-y divide-white/10">
+                  {workspaces.map((ws) => (
+                    <div key={ws.id} className="py-2.5 px-1 flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-9 h-9 rounded-xl bg-indigo-600 text-white font-bold flex items-center justify-center text-sm shrink-0">
+                          {ws.name[0]?.toUpperCase() || 'W'}
+                        </div>
+                        <div className="min-w-0">
+                          <div className="text-sm font-bold text-white truncate">{ws.name}</div>
+                          <div className="text-[11px] text-slate-300 capitalize">{ws.role || 'member'}</div>
+                        </div>
+                      </div>
+                      <button
+                        onClick={() => onLaunchWorkspace?.(ws)}
+                        className="px-4 py-1.5 rounded-lg bg-white text-slate-900 hover:bg-indigo-50 text-xs font-bold shrink-0 cursor-pointer transition-colors"
+                      >
+                        Launch →
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Slack-Style Workspace Window Mockup */}
