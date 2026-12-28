@@ -159,6 +159,29 @@ r.post('/channels/:id/polls', ah(async (req, res) => {
   res.status(201).json(poll);
 }));
 
+r.patch('/polls/:id', ah(async (req, res) => {
+  const p = await one(`SELECT * FROM polls WHERE id = $1`, [req.params.id]);
+  if (!p) throw notFound('Poll not found');
+  if (p.created_by !== uid(req)) return res.status(403).json({ error: 'Only the poll creator can edit this poll' });
+  const b = z.object({
+    question: z.string().min(1).max(300).optional(),
+    options: z.array(z.string().min(1).max(120)).min(2).max(10).optional(),
+  }).parse(req.body);
+  const updated = await one(
+    `UPDATE polls SET question = COALESCE($1, question), options = COALESCE($2, options) WHERE id = $3 RETURNING *`,
+    [b.question ?? null, b.options ? JSON.stringify(b.options) : null, req.params.id],
+  );
+  res.json(updated);
+}));
+
+r.delete('/polls/:id', ah(async (req, res) => {
+  const p = await one(`SELECT * FROM polls WHERE id = $1`, [req.params.id]);
+  if (!p) throw notFound('Poll not found');
+  if (p.created_by !== uid(req)) return res.status(403).json({ error: 'Only the poll creator can delete this poll' });
+  await query(`DELETE FROM polls WHERE id = $1`, [req.params.id]);
+  res.json({ ok: true });
+}));
+
 r.post('/polls/:id/vote', ah(async (req, res) => {
   const p = await one(`SELECT * FROM polls WHERE id = $1`, [req.params.id]);
   if (!p) throw notFound('Poll not found');

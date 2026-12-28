@@ -178,6 +178,25 @@ export function createRealtime(http: HttpServer) {
       });
     });
 
+    socket.on('meet.chat', (payload: { roomId: string; senderName?: string; text: string; time?: string }) => {
+      if (!payload?.roomId || !payload?.text) return;
+      socket.to(`meet:${payload.roomId}`).emit('meet.chat', {
+        peerId: socket.id,
+        senderName: payload.senderName || 'Participant',
+        text: payload.text,
+        time: payload.time,
+      });
+    });
+
+    socket.on('meet.reaction', (payload: { roomId: string; emoji: string; senderName?: string }) => {
+      if (!payload?.roomId || !payload?.emoji) return;
+      socket.to(`meet:${payload.roomId}`).emit('meet.reaction', {
+        peerId: socket.id,
+        emoji: payload.emoji,
+        senderName: payload.senderName || 'Someone',
+      });
+    });
+
     socket.on('meet.block_user', (payload: { roomId: string; targetId: string }) => {
       const room = meetRooms.get(payload?.roomId);
       if (!room || room.hostSocketId !== socket.id || !payload?.targetId) return;

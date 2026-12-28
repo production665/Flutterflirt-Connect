@@ -367,12 +367,26 @@ export const CollaborationHubModal: React.FC<CollaborationHubModalProps> = ({
                         Trigger: {w.trigger_type} → Action: {w.action_type}
                       </div>
                     </div>
-                    <button
-                      onClick={() => apiRequest(`/workflows/${w.id}/run`, { method: 'POST' })}
-                      className="px-3 py-1.5 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded-lg text-xs font-semibold flex items-center gap-1 cursor-pointer"
-                    >
-                      <Play className="w-3.5 h-3.5" /> Run
-                    </button>
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={() => apiRequest(`/workflows/${w.id}/run`, { method: 'POST' })}
+                        className="px-3 py-1.5 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded-lg text-xs font-semibold flex items-center gap-1 cursor-pointer"
+                      >
+                        <Play className="w-3.5 h-3.5" /> Run
+                      </button>
+                      <button
+                        onClick={async () => {
+                          try {
+                            await apiRequest(`/workflows/${w.id}`, { method: 'DELETE' });
+                            setWorkflows((prev) => prev.filter((item) => item.id !== w.id));
+                          } catch {}
+                        }}
+                        title="Delete workflow"
+                        className="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg cursor-pointer"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>

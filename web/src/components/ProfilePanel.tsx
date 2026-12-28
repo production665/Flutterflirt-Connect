@@ -145,7 +145,7 @@ export const ProfilePanel: React.FC<ProfilePanelProps> = ({
       </div>
 
       {/* Scrollable Body */}
-      <div className="flex-1 overflow-y-auto p-6 space-y-6">
+      <div className="flex-1 min-h-0 overflow-y-auto p-6 space-y-6">
         {saveMsg && (
           <div className="p-2.5 bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold rounded-xl flex items-center gap-1.5">
             <Check className="w-4 h-4" /> {saveMsg}

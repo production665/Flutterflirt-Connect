@@ -497,58 +497,50 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       </section>
 
       {/* Multi-Column Slack-style Footer */}
-      <footer className="bg-white border-t border-slate-200 pt-14 pb-10 px-6">
-        <div className="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-5 gap-8 pb-10 border-b border-slate-200">
-          <div className="col-span-2 md:col-span-1">
+      <footer className="bg-slate-50 border-t border-slate-200 pt-12 pb-8 px-6">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8 pb-8 border-b border-slate-200">
+          <div className="sm:col-span-2 md:col-span-1">
             <div className="flex items-center gap-2 mb-3">
-              <div className="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center">
+              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-md shadow-indigo-600/20">
                 <Zap className="w-4 h-4" />
               </div>
-              <span className="font-bold text-slate-900">FlutterFlirt</span>
+              <span className="font-bold text-base tracking-tight text-slate-900">
+                FlutterFlirt <span className="text-indigo-600">Connect</span>
+              </span>
             </div>
-            <p className="text-xs text-slate-500 leading-relaxed">
-              Team messaging built for speed, security, and modern engineering teams.
+            <p className="text-xs text-slate-500 leading-relaxed max-w-xs">
+              Unified team messaging, channels, direct messages, live huddles, and instant video meetings.
             </p>
           </div>
           <div>
-            <h4 className="font-bold text-xs uppercase tracking-wider text-slate-900 mb-3">Product</h4>
+            <h4 className="font-bold text-xs uppercase tracking-wider text-slate-900 mb-3">Platform</h4>
             <ul className="space-y-2 text-xs text-slate-600">
-              <li><a href="#features" className="hover:text-indigo-600">Channels</a></li>
-              <li><a href="#realtime" className="hover:text-indigo-600">Threads & DMs</a></li>
-              <li><a href="#features" className="hover:text-indigo-600">Full-Text Search</a></li>
-              <li><a href="#features" className="hover:text-indigo-600">Incoming Webhooks</a></li>
-            </ul>
-          </div>
-          <div>
-            <h4 className="font-bold text-xs uppercase tracking-wider text-slate-900 mb-3">Solutions</h4>
-            <ul className="space-y-2 text-xs text-slate-600">
-              <li><a href="#features" className="hover:text-indigo-600">Engineering</a></li>
-              <li><a href="#features" className="hover:text-indigo-600">Product & Design</a></li>
-              <li><a href="#features" className="hover:text-indigo-600">IT & Operations</a></li>
-              <li><a href="#features" className="hover:text-indigo-600">Customer Support</a></li>
+              <li><a href="#features" className="hover:text-indigo-600 transition-colors">Channels & Workspaces</a></li>
+              <li><a href="#realtime" className="hover:text-indigo-600 transition-colors">Direct Messages</a></li>
+              <li><a href="#features" className="hover:text-indigo-600 transition-colors">Instant Video Meetings</a></li>
+              <li><a href="#features" className="hover:text-indigo-600 transition-colors">Live Huddles</a></li>
             </ul>
           </div>
           <div>
             <h4 className="font-bold text-xs uppercase tracking-wider text-slate-900 mb-3">Security</h4>
             <ul className="space-y-2 text-xs text-slate-600">
-              <li><a href="#security" className="hover:text-indigo-600">Tenant Isolation</a></li>
-              <li><a href="#security" className="hover:text-indigo-600">Rotating Tokens</a></li>
-              <li><a href="#security" className="hover:text-indigo-600">Audit Logs</a></li>
-              <li><a href="#security" className="hover:text-indigo-600">DPDP Compliance</a></li>
+              <li><a href="#security" className="hover:text-indigo-600 transition-colors">Workspace Isolation</a></li>
+              <li><a href="#security" className="hover:text-indigo-600 transition-colors">Encrypted Sessions</a></li>
+              <li><a href="#security" className="hover:text-indigo-600 transition-colors">Role-Based Access</a></li>
             </ul>
           </div>
           <div>
-            <h4 className="font-bold text-xs uppercase tracking-wider text-slate-900 mb-3">Company</h4>
+            <h4 className="font-bold text-xs uppercase tracking-wider text-slate-900 mb-3">Contact</h4>
             <ul className="space-y-2 text-xs text-slate-600">
-              <li><span className="text-slate-500">FlutterFlirt Private Limited</span></li>
+              <li><span className="text-slate-600 font-medium">FlutterFlirt Private Limited</span></li>
               <li><span className="text-slate-500">Bengaluru 560045, India</span></li>
-              <li><span className="text-slate-500">info@flutterflirt.com</span></li>
+              <li><a href="mailto:info@flutterflirt.com" className="text-indigo-600 hover:underline">info@flutterflirt.com</a></li>
             </ul>
           </div>
         </div>
         <div className="max-w-7xl mx-auto pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
           <span>© {new Date().getFullYear()} FlutterFlirt Private Limited. All rights reserved.</span>
-          <span>FlutterFlirt Connect v1.0</span>
+          <span>FlutterFlirt Connect</span>
         </div>
       </footer>
     </div>

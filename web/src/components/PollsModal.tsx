@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { X, BarChart2, Plus, CheckCircle2 } from 'lucide-react';
+import { X, BarChart2, Plus, CheckCircle2, Trash2, Pencil } from 'lucide-react';
 import { apiRequest } from '../api';
 
 interface PollsModalProps {
@@ -13,6 +13,9 @@ export const PollsModal: React.FC<PollsModalProps> = ({ channelId, channelName, 
   const [question, setQuestion] = useState('');
   const [optionsText, setOptionsText] = useState('Yes\nNo');
   const [loading, setLoading] = useState(true);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editQuestion, setEditQuestion] = useState('');
+  const [editOptionsText, setEditOptionsText] = useState('');
 
   const loadPolls = () => {
     setLoading(true);
@@ -47,6 +50,30 @@ export const PollsModal: React.FC<PollsModalProps> = ({ channelId, channelName, 
       body: JSON.stringify({ option_index: optionIndex }),
     });
     loadPolls();
+  };
+
+  const handleDeletePoll = async (pollId: string) => {
+    try {
+      await apiRequest(`/polls/${pollId}`, { method: 'DELETE' });
+      setPolls((prev) => prev.filter((p) => p.id !== pollId));
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const handleSaveEdit = async (pollId: string) => {
+    const opts = editOptionsText.split('\n').map((s) => s.trim()).filter(Boolean);
+    if (!editQuestion.trim() || opts.length < 2) return;
+    try {
+      await apiRequest(`/polls/${pollId}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ question: editQuestion.trim(), options: opts }),
+      });
+      setEditingId(null);
+      loadPolls();
+    } catch (err) {
+      console.error(err);
+    }
   };
 
   return (
@@ -98,7 +125,60 @@ export const PollsModal: React.FC<PollsModalProps> = ({ channelId, channelName, 
                 const opts: string[] = Array.isArray(p.options) ? p.options : [];
                 return (
                   <div key={p.id} className="p-4 border border-slate-200 rounded-xl space-y-2.5">
-                    <div className="font-bold text-sm text-slate-900">{p.question}</div>
+                    {editingId === p.id ? (
+                      <div className="space-y-2">
+                        <input
+                          type="text"
+                          value={editQuestion}
+                          onChange={(e) => setEditQuestion(e.target.value)}
+                          className="w-full px-3 py-1.5 text-sm border border-slate-200 rounded-lg bg-white"
+                        />
+                        <textarea
+                          value={editOptionsText}
+                          onChange={(e) => setEditOptionsText(e.target.value)}
+                          rows={2}
+                          className="w-full px-3 py-1.5 text-xs border border-slate-200 rounded-lg bg-white"
+                        />
+                        <div className="flex gap-2 justify-end">
+                          <button
+                            onClick={() => setEditingId(null)}
+                            className="px-2.5 py-1 text-xs rounded-lg border border-slate-200 text-slate-600 cursor-pointer"
+                          >
+                            Cancel
+                          </button>
+                          <button
+                            onClick={() => handleSaveEdit(p.id)}
+                            className="px-2.5 py-1 text-xs rounded-lg bg-indigo-600 text-white font-semibold cursor-pointer"
+                          >
+                            Save
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="font-bold text-sm text-slate-900 break-words min-w-0 flex-1">{p.question}</div>
+                        <div className="flex items-center gap-1 shrink-0">
+                          <button
+                            onClick={() => {
+                              setEditingId(p.id);
+                              setEditQuestion(p.question || '');
+                              setEditOptionsText((p.options || []).join('\n'));
+                            }}
+                            title="Edit poll"
+                            className="p-1 text-slate-400 hover:text-indigo-600 rounded cursor-pointer"
+                          >
+                            <Pencil className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            onClick={() => handleDeletePoll(p.id)}
+                            title="Delete poll"
+                            className="p-1 text-slate-400 hover:text-rose-600 rounded cursor-pointer"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    )}
                     <div className="space-y-1.5">
                       {opts.map((opt, idx) => {
                         const voteRow = (p.votes || []).find((v: any) => v.option_index === idx);
@@ -108,17 +188,17 @@ export const PollsModal: React.FC<PollsModalProps> = ({ channelId, channelName, 
                           <button
                             key={idx}
                             onClick={() => handleVote(p.id, idx)}
-                            className={`w-full flex items-center justify-between px-3 py-2 rounded-lg border text-xs font-medium transition-colors cursor-pointer ${
+                            className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg border text-xs font-medium transition-colors cursor-pointer overflow-hidden ${
                               isMine
                                 ? 'bg-indigo-50 border-indigo-300 text-indigo-700'
                                 : 'bg-white border-slate-200 hover:bg-slate-50 text-slate-700'
                             }`}
                           >
-                            <span className="flex items-center gap-1.5">
-                              {isMine && <CheckCircle2 className="w-3.5 h-3.5 text-indigo-600" />}
-                              {opt}
+                            <span className="flex items-center gap-1.5 min-w-0 flex-1 text-left break-all">
+                              {isMine && <CheckCircle2 className="w-3.5 h-3.5 text-indigo-600 shrink-0" />}
+                              <span className="break-all">{opt}</span>
                             </span>
-                            <span className="font-bold">{count}</span>
+                            <span className="font-bold shrink-0">{count}</span>
                           </button>
                         );
                       })}

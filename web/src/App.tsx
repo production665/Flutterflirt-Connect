@@ -687,8 +687,9 @@ export const App: React.FC = () => {
           <CreateWorkspaceModal
             onClose={() => setShowCreateWorkspace(false)}
             onCreated={(ws) => {
-              setWorkspaces((prev) => [...prev, ws]);
-              enterWorkspace(ws);
+              const withRole = { ...ws, role: ws.role || 'owner' };
+              setWorkspaces((prev) => [...prev, withRole]);
+              enterWorkspace(withRole);
             }}
           />
         )}
@@ -1130,8 +1131,9 @@ export const App: React.FC = () => {
         <CreateWorkspaceModal
           onClose={() => setShowCreateWorkspace(false)}
           onCreated={(ws) => {
-            setWorkspaces((prev) => [...prev, ws]);
-            setCurrentWorkspace(ws);
+            const withRole = { ...ws, role: ws.role || 'owner' };
+            setWorkspaces((prev) => [...prev, withRole]);
+            setCurrentWorkspace(withRole);
           }}
         />
       )}
