@@ -328,19 +328,19 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         </div>
       </section>
 
-      {/* Bottom CTA Banner */}
-      <section className="py-16 px-6 bg-gradient-to-r from-[#0F172A] via-[#1E1B4B] to-[#312E81] text-white">
+      {/* Soft Light-Gradient CTA Banner */}
+      <section className="py-16 px-6 bg-gradient-to-r from-[#EEF2FF] via-[#E0E7FF] to-[#F5F3FF] border-t border-indigo-100/80">
         <div className="max-w-4xl mx-auto text-center space-y-5">
-          <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
+          <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
             Ready to bring your team together?
           </h2>
-          <p className="text-sm sm:text-base text-slate-300 max-w-xl mx-auto">
+          <p className="text-sm sm:text-base text-slate-600 max-w-xl mx-auto">
             Start a free workspace on Web or Android and collaborate in real time.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
             <button
               onClick={() => (user && workspaces.length > 0 ? onLaunchWorkspace?.(workspaces[0]) : onOpenAuth('register'))}
-              className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-bold text-sm shadow-lg shadow-indigo-500/30 transition-all duration-300 hover:-translate-y-0.5 cursor-pointer"
+              className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-lg shadow-indigo-600/20 transition-all duration-300 hover:-translate-y-0.5 cursor-pointer"
             >
               {user && workspaces.length > 0 ? `Open ${workspaces[0].name}` : 'Get Started Free'} <ArrowRight className="w-4 h-4" />
             </button>
@@ -348,20 +348,20 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         </div>
       </section>
 
-      {/* Minimal Dark-Slate Footer */}
-      <footer className="bg-[#0F172A] border-t border-slate-800 py-8 px-6">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+      {/* Minimal Light Footer */}
+      <footer className="bg-[#F8FAFC] border-t border-slate-200/80 py-8 px-6">
+        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
           <div className="flex items-center gap-2.5">
             <img src="/logo.png" alt="FlutterFlirt Connect" className="w-7 h-7 rounded-lg object-cover" />
-            <span className="font-bold text-sm text-white">
-              FlutterFlirt <span className="text-indigo-400">Connect</span>
+            <span className="font-bold text-sm text-slate-900">
+              FlutterFlirt <span className="text-indigo-600">Connect</span>
             </span>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-5">
-            <a href="/terms" className="hover:text-white font-medium transition-colors">
+            <a href="/terms" className="hover:text-indigo-600 font-medium transition-colors">
               Terms & Conditions
             </a>
-            <a href="mailto:info@flutterflirt.com" className="hover:text-white font-medium transition-colors">
+            <a href="mailto:info@flutterflirt.com" className="hover:text-indigo-600 font-medium transition-colors">
               info@flutterflirt.com
             </a>
             <span>© {new Date().getFullYear()} FlutterFlirt Private Limited</span>
