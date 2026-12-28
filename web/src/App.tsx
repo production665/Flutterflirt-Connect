@@ -92,6 +92,9 @@ export const App: React.FC = () => {
   const [loadingAuth, setLoadingAuth] = useState<boolean>(!!localStorage.getItem('ff_access_token'));
 
   const enterWorkspace = (ws: Workspace) => {
+    if (typeof window !== 'undefined' && window.location.hash) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
     setCurrentWorkspace(ws);
     setInWorkspace(true);
     localStorage.setItem('ff_in_workspace', 'true');
