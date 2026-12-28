@@ -104,13 +104,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       </header>
 
       {/* Slack-Style Centered Hero + App Mockup */}
-      <section className="pt-14 pb-20 px-6 bg-gradient-to-b from-white to-[#F8FAFC] border-b border-slate-200/70">
+      <section className="pt-14 pb-20 px-6 bg-gradient-to-br from-[#0F172A] via-[#1E1B4B] to-[#312E81] text-white">
         <div className="max-w-4xl mx-auto text-center space-y-6">
-          <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight text-slate-900 leading-[1.08]">
+          <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight text-white leading-[1.08]">
             Made for people.{' '}
-            <span className="text-indigo-600">Built for teamwork.</span>
+            <span className="bg-gradient-to-r from-indigo-300 to-violet-200 bg-clip-text text-transparent">
+              Built for teamwork.
+            </span>
           </h1>
-          <p className="text-base sm:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
+          <p className="text-base sm:text-lg text-slate-300 max-w-2xl mx-auto leading-relaxed">
             Bring your team together in organized channels, real-time direct messages, live huddles, and instant Google Meet-style video calls—across Web and Android.
           </p>
 
@@ -141,9 +143,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             {onInstantMeet && (
               <button
                 onClick={onInstantMeet}
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 font-semibold text-sm shadow-sm transition-all cursor-pointer"
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-white font-semibold text-sm shadow-sm transition-all cursor-pointer"
               >
-                <Video className="w-4 h-4 text-indigo-600" /> Start Instant Meeting
+                <Video className="w-4 h-4 text-indigo-300" /> Start Instant Meeting
               </button>
             )}
           </div>
@@ -211,7 +213,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       </section>
 
       {/* Slack-Style Alternating Feature Sections */}
-      <section id="features" className="py-20 px-6 max-w-6xl mx-auto space-y-20">
+      <section id="features" className="py-20 px-6 bg-gradient-to-b from-[#EEF2FF]/60 via-[#F8FAFC] to-[#EEF2FF]/40">
+        <div className="max-w-6xl mx-auto space-y-20">
         {/* Feature 1: Channels & DMs */}
         <div id="channels" className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
           <div className="space-y-4">
@@ -285,22 +288,23 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </div>
           </div>
         </div>
+        </div>
       </section>
 
-      {/* Minimal Footer */}
-      <footer className="bg-white border-t border-slate-200 py-8 px-6">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+      {/* Minimal Dark-Slate Footer */}
+      <footer className="bg-[#0F172A] border-t border-slate-800 py-8 px-6">
+        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
           <div className="flex items-center gap-2.5">
             <img src="/logo.png" alt="FlutterFlirt Connect" className="w-7 h-7 rounded-lg object-cover" />
-            <span className="font-bold text-sm text-slate-900">
-              FlutterFlirt <span className="text-indigo-600">Connect</span>
+            <span className="font-bold text-sm text-white">
+              FlutterFlirt <span className="text-indigo-400">Connect</span>
             </span>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-5">
-            <a href="/terms" className="hover:text-indigo-600 font-medium transition-colors">
+            <a href="/terms" className="hover:text-white font-medium transition-colors">
               Terms & Conditions
             </a>
-            <a href="mailto:info@flutterflirt.com" className="hover:text-indigo-600 font-medium transition-colors">
+            <a href="mailto:info@flutterflirt.com" className="hover:text-white font-medium transition-colors">
               info@flutterflirt.com
             </a>
             <span>© {new Date().getFullYear()} FlutterFlirt Private Limited</span>
