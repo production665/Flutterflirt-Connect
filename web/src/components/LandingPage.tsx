@@ -104,8 +104,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       </header>
 
       {/* Slack-Style Centered Hero + App Mockup */}
-      <section className="pt-14 pb-20 px-6 bg-gradient-to-br from-[#0F172A] via-[#1E1B4B] to-[#312E81] text-white">
-        <div className="max-w-4xl mx-auto text-center space-y-6">
+      <section className="relative overflow-hidden pt-14 pb-20 px-6 bg-gradient-to-br from-[#0F172A] via-[#1E1B4B] to-[#312E81] text-white">
+        {/* Soft Floating Light Gradient Orbs */}
+        <div className="pointer-events-none absolute -top-24 -left-24 w-96 h-96 rounded-full bg-indigo-400/25 blur-3xl animate-pulse" />
+        <div className="pointer-events-none absolute top-20 -right-24 w-96 h-96 rounded-full bg-violet-300/20 blur-3xl animate-pulse" />
+        <div className="pointer-events-none absolute -bottom-24 left-1/3 w-80 h-80 rounded-full bg-sky-300/15 blur-3xl" />
+
+        <div className="relative z-10 max-w-4xl mx-auto text-center space-y-6">
           <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight text-white leading-[1.08]">
             Made for people.{' '}
             <span className="bg-gradient-to-r from-indigo-300 to-violet-200 bg-clip-text text-transparent">
@@ -243,8 +248,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       </section>
 
       {/* Slack-Style Alternating Feature Sections */}
-      <section id="features" className="py-20 px-6 bg-gradient-to-b from-[#F8FAFC] via-[#EEF2FF]/60 to-[#E0E7FF]/50">
-        <div className="max-w-6xl mx-auto space-y-20">
+      <section id="features" className="relative overflow-hidden py-20 px-6 bg-gradient-to-b from-[#F8FAFC] via-[#EEF2FF]/60 to-[#E0E7FF]/50">
+        <div className="pointer-events-none absolute top-10 -left-20 w-72 h-72 rounded-full bg-indigo-200/50 blur-3xl" />
+        <div className="pointer-events-none absolute bottom-10 -right-20 w-80 h-80 rounded-full bg-violet-200/50 blur-3xl" />
+        <div className="relative z-10 max-w-6xl mx-auto space-y-20">
         {/* Feature 1: Channels & DMs */}
         <div id="channels" className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
           <div className="space-y-4">
