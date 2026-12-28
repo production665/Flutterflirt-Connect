@@ -356,15 +356,30 @@ export const InstantMeetRoom: React.FC<InstantMeetRoomProps> = ({
 
     (async () => {
       try {
-        const res = await fetch(`${API_BASE}/meet/${roomId}/token`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            name: displayName || 'Guest',
-            identity: socketRef.current?.id || `u-${Math.random().toString(36).slice(2, 8)}`,
-          }),
-        });
-        const { token, url } = await res.json();
+        const tokenKey = `meet_token_${roomId}`;
+        const idKey = `meet_identity_${roomId}`;
+        const cached = sessionStorage.getItem(tokenKey);
+        let data: { token?: string; url?: string } = cached ? JSON.parse(cached) : {};
+        if (!data?.token || !data?.url) {
+          let identity = sessionStorage.getItem(idKey);
+          if (!identity) {
+            identity = `u-${Math.random().toString(36).slice(2, 10)}`;
+            sessionStorage.setItem(idKey, identity);
+          }
+          const res = await fetch(`${API_BASE}/meet/${roomId}/token`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              name: displayName || 'Guest',
+              identity,
+            }),
+          });
+          data = await res.json();
+          if (data?.token && data?.url) {
+            sessionStorage.setItem(tokenKey, JSON.stringify(data));
+          }
+        }
+        const { token, url } = data;
         if (cancelled || !token || !url) return;
         await room.connect(url, token);
         if (cancelled) {
