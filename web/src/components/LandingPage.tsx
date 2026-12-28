@@ -8,8 +8,8 @@ import {
   ArrowRight,
   Users,
   FolderLock,
-  Sparkles,
   CheckCircle2,
+  Lock,
 } from 'lucide-react';
 import { User, Workspace } from '../types';
 
@@ -37,7 +37,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   return (
     <div className="h-screen overflow-y-auto bg-[#F8FAFC] text-slate-900">
       {/* Top Navbar */}
-      <header className="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-slate-200/80">
+      <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
           <div className="flex items-center gap-8 min-w-0">
             <a href="/" className="flex items-center gap-2.5 flex-shrink-0">
@@ -103,102 +103,106 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         </div>
       </header>
 
-      {/* Hero Section */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-slate-950 via-[#131735] to-indigo-950 text-white pt-16 pb-24 px-6">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          <div className="lg:col-span-6 space-y-6">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-500/15 border border-indigo-400/30 text-indigo-200 text-xs font-semibold">
-              <Sparkles className="w-3.5 h-3.5 text-indigo-300" />
-              Team Chat, Instant Meetings & Live Huddles
+      {/* Slack-Style Centered Hero + App Mockup */}
+      <section className="pt-14 pb-20 px-6 bg-gradient-to-b from-white to-[#F8FAFC] border-b border-slate-200/70">
+        <div className="max-w-4xl mx-auto text-center space-y-6">
+          <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight text-slate-900 leading-[1.08]">
+            Made for people.{' '}
+            <span className="text-indigo-600">Built for teamwork.</span>
+          </h1>
+          <p className="text-base sm:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
+            Bring your team together in organized channels, real-time direct messages, live huddles, and instant Google Meet-style video calls—across Web and Android.
+          </p>
+
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+            {user && workspaces.length > 0 ? (
+              <button
+                onClick={() => onLaunchWorkspace?.(workspaces[0])}
+                className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-lg shadow-indigo-600/25 transition-all cursor-pointer"
+              >
+                Launch {workspaces[0].name} <ArrowRight className="w-4 h-4" />
+              </button>
+            ) : user ? (
+              <button
+                onClick={onCreateWorkspace}
+                className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-lg shadow-indigo-600/25 transition-all cursor-pointer"
+              >
+                Create Workspace <ArrowRight className="w-4 h-4" />
+              </button>
+            ) : (
+              <button
+                onClick={() => onOpenAuth('register')}
+                className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-lg shadow-indigo-600/25 transition-all cursor-pointer"
+              >
+                Get Started Free <ArrowRight className="w-4 h-4" />
+              </button>
+            )}
+
+            {onInstantMeet && (
+              <button
+                onClick={onInstantMeet}
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 font-semibold text-sm shadow-sm transition-all cursor-pointer"
+              >
+                <Video className="w-4 h-4 text-indigo-600" /> Start Instant Meeting
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Slack-Style Workspace Window Mockup */}
+        <div className="max-w-5xl mx-auto mt-12 rounded-2xl border border-slate-200 shadow-2xl overflow-hidden bg-white grid grid-cols-1 md:grid-cols-12">
+          {/* Dark-Slate Sidebar */}
+          <div className="md:col-span-4 bg-[#1E293B] text-slate-200 p-5 space-y-5">
+            <div className="flex items-center justify-between border-b border-slate-700/80 pb-3">
+              <div className="flex items-center gap-2.5">
+                <div className="w-7 h-7 rounded-lg bg-indigo-600 text-white font-bold flex items-center justify-center text-xs">
+                  F
+                </div>
+                <span className="font-bold text-sm text-white">FlutterFlirt</span>
+              </div>
+              <span className="text-[11px] text-emerald-400 font-semibold">● Online</span>
             </div>
-
-            <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight leading-[1.1]">
-              Where teams{' '}
-              <span className="bg-gradient-to-r from-indigo-400 to-violet-300 bg-clip-text text-transparent">
-                chat, meet, and ship
-              </span>{' '}
-              together.
-            </h1>
-
-            <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-xl">
-              Organize conversations in channels, message teammates in real time, launch Google Meet-style video calls, and collaborate in one unified workspace.
-            </p>
-
-            <div className="flex flex-wrap items-center gap-3 pt-2">
-              {user && workspaces.length > 0 ? (
-                <button
-                  onClick={() => onLaunchWorkspace?.(workspaces[0])}
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm shadow-lg shadow-indigo-600/30 transition-all cursor-pointer"
-                >
-                  Open {workspaces[0].name} <ArrowRight className="w-4 h-4" />
-                </button>
-              ) : user ? (
-                <button
-                  onClick={onCreateWorkspace}
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm shadow-lg shadow-indigo-600/30 transition-all cursor-pointer"
-                >
-                  Create Workspace <ArrowRight className="w-4 h-4" />
-                </button>
-              ) : (
-                <button
-                  onClick={() => onOpenAuth('register')}
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm shadow-lg shadow-indigo-600/30 transition-all cursor-pointer"
-                >
-                  Start Free Workspace <ArrowRight className="w-4 h-4" />
-                </button>
-              )}
-
-              {onInstantMeet && (
-                <button
-                  onClick={onInstantMeet}
-                  className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-semibold text-sm transition-all cursor-pointer"
-                >
-                  <Video className="w-4 h-4 text-indigo-300" /> Instant Meeting
-                </button>
-              )}
+            <div className="space-y-1 text-xs">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">Channels</div>
+              <div className="px-2.5 py-1.5 rounded-lg bg-indigo-600 text-white font-semibold flex items-center gap-2">
+                <Hash className="w-3.5 h-3.5" /> general
+              </div>
+              <div className="px-2.5 py-1.5 rounded-lg text-slate-300 flex items-center gap-2">
+                <Hash className="w-3.5 h-3.5" /> engineering
+              </div>
+              <div className="px-2.5 py-1.5 rounded-lg text-slate-300 flex items-center gap-2">
+                <Lock className="w-3.5 h-3.5" /> leadership
+              </div>
             </div>
-
-            <div className="flex flex-wrap items-center gap-6 pt-3 text-xs text-slate-300">
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400" /> Real-time Channels & DMs
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400" /> HD Video Meetings
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400" /> Web & Android App
-              </span>
+            <div className="space-y-1 text-xs">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">Quick Sync</div>
+              <div className="px-2.5 py-1.5 rounded-lg bg-slate-800 text-indigo-300 font-medium flex items-center gap-2">
+                <Headphones className="w-3.5 h-3.5" /> Live Huddle
+              </div>
             </div>
           </div>
 
-          {/* Sleek Product Preview Card */}
-          <div className="lg:col-span-6">
-            <div className="rounded-3xl bg-slate-900/90 border border-white/10 shadow-2xl p-5 space-y-4">
-              <div className="flex items-center justify-between border-b border-white/10 pb-3">
-                <div className="flex items-center gap-2">
-                  <span className="w-3 h-3 rounded-full bg-rose-500" />
-                  <span className="w-3 h-3 rounded-full bg-amber-400" />
-                  <span className="w-3 h-3 rounded-full bg-emerald-500" />
-                </div>
-                <span className="text-xs font-semibold text-slate-400"># general · FlutterFlirt Connect</span>
+          {/* White Chat Pane */}
+          <div className="md:col-span-8 p-6 flex flex-col justify-between bg-white space-y-5">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div className="font-bold text-slate-900 text-sm flex items-center gap-1.5">
+                <Hash className="w-4 h-4 text-slate-400" /> general
               </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-2">
-                  <div className="flex items-center gap-2 text-xs font-bold text-indigo-300">
-                    <Hash className="w-4 h-4" /> Team Channels
-                  </div>
-                  <p className="text-xs text-slate-300 leading-relaxed">
-                    Keep projects organized with public/private channels, threads, polls, and pinned updates.
-                  </p>
+              <span className="text-xs text-slate-400">Real-time · Polls · Threads</span>
+            </div>
+            <div className="space-y-4 text-sm">
+              <div className="flex items-start gap-3">
+                <div className="w-8 h-8 rounded-lg bg-indigo-600 text-white font-bold flex items-center justify-center text-xs shrink-0">P</div>
+                <div>
+                  <div className="font-bold text-slate-900 text-xs">Pranjal Soni <span className="font-normal text-slate-400 ml-1">10:15 AM</span></div>
+                  <p className="text-slate-600 text-xs mt-0.5">Uploaded the new release build and shared the meeting code in #general.</p>
                 </div>
-                <div className="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-2">
-                  <div className="flex items-center gap-2 text-xs font-bold text-emerald-300">
-                    <Video className="w-4 h-4" /> Instant Meetings
-                  </div>
-                  <p className="text-xs text-slate-300 leading-relaxed">
-                    Share a clean meeting code, admit guests from the waiting room, and collaborate live.
-                  </p>
+              </div>
+              <div className="flex items-start gap-3">
+                <div className="w-8 h-8 rounded-lg bg-slate-800 text-white font-bold flex items-center justify-center text-xs shrink-0">S</div>
+                <div>
+                  <div className="font-bold text-slate-900 text-xs">Suman Kumar <span className="font-normal text-slate-400 ml-1">10:16 AM</span></div>
+                  <p className="text-slate-600 text-xs mt-0.5">Joining the instant meeting now — looks super clean!</p>
                 </div>
               </div>
             </div>
@@ -206,63 +210,80 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         </div>
       </section>
 
-      {/* Core Features */}
-      <section id="features" className="py-20 px-6 max-w-7xl mx-auto">
-        <div className="text-center max-w-2xl mx-auto mb-14">
-          <span className="text-xs font-bold uppercase tracking-wider text-indigo-600">Built for Teams</span>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 mt-2">
-            Everything your team needs in one place
-          </h2>
-          <p className="text-sm text-slate-600 mt-3">
-            No switching between separate chat and video apps. Everything works together seamlessly.
-          </p>
+      {/* Slack-Style Alternating Feature Sections */}
+      <section id="features" className="py-20 px-6 max-w-6xl mx-auto space-y-20">
+        {/* Feature 1: Channels & DMs */}
+        <div id="channels" className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+          <div className="space-y-4">
+            <span className="text-xs font-bold uppercase tracking-wider text-indigo-600">Channels & Direct Messages</span>
+            <h2 className="text-3xl font-extrabold text-slate-900 leading-tight">
+              Move faster with organized channels and instant DMs
+            </h2>
+            <p className="text-sm text-slate-600 leading-relaxed">
+              Create public or private channels for every team, reply in threads, run quick polls, and message teammates 1:1 with real-time Socket.IO delivery and unread badges.
+            </p>
+            <ul className="space-y-2 text-xs font-medium text-slate-700 pt-1">
+              <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-500" /> Real-time channels, threads, and polls</li>
+              <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-500" /> Global search across messages and people</li>
+            </ul>
+          </div>
+          <div className="p-8 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-3">
+            <div className="flex items-center gap-3 p-3 rounded-xl bg-indigo-50 border border-indigo-100">
+              <MessageSquare className="w-5 h-5 text-indigo-600" />
+              <div className="text-xs font-semibold text-slate-800">Instant Socket.IO delivery across Web & Android</div>
+            </div>
+            <div className="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <Users className="w-5 h-5 text-slate-700" />
+              <div className="text-xs font-semibold text-slate-800">Directories & email workspace invites</div>
+            </div>
+          </div>
         </div>
 
-        <div id="channels" className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {[
-            {
-              icon: MessageSquare,
-              title: 'Channels & Direct Messages',
-              desc: 'Real-time Socket.IO messaging with threaded replies, polls, unread badges, and global search.',
-            },
-            {
-              icon: Video,
-              title: 'Instant Video Meetings',
-              desc: 'Google Meet-style calls with shareable codes, host admit/decline, raise hand, reactions, and in-call chat.',
-            },
-            {
-              icon: Headphones,
-              title: 'Live Huddles',
-              desc: 'Jump into quick audio/video huddles directly from any channel without scheduling a meeting.',
-            },
-            {
-              icon: Users,
-              title: 'Multi-Workspace & Directories',
-              desc: 'Switch between organization workspaces, browse people & channels, and invite teammates by email.',
-            },
-            {
-              icon: FolderLock,
-              title: 'Secure S3 File & Avatar Storage',
-              desc: 'Upload profile photos and share attachments securely using presigned AWS S3 URLs.',
-            },
-            {
-              icon: ShieldCheck,
-              title: 'Workspace Security',
-              desc: 'Tenant-isolated workspaces, role-based access, and 7-day persistent encrypted sessions.',
-            },
-          ].map(({ icon: Icon, title, desc }) => (
-            <div
-              key={title}
-              id={title === 'Workspace Security' ? 'security' : undefined}
-              className="p-6 rounded-2xl bg-white border border-slate-200/90 shadow-sm hover:shadow-lg hover:border-indigo-200 transition-all"
-            >
-              <div className="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-4">
-                <Icon className="w-5 h-5" />
-              </div>
-              <h3 className="text-base font-bold text-slate-900 mb-2">{title}</h3>
-              <p className="text-sm text-slate-600 leading-relaxed">{desc}</p>
+        {/* Feature 2: Instant Meetings & Huddles */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+          <div className="order-2 md:order-1 p-8 rounded-3xl bg-[#202124] text-white shadow-xl space-y-4">
+            <div className="flex items-center justify-between text-xs text-slate-300">
+              <span className="px-3 py-1 rounded-full bg-[#292a2d] font-semibold">abc-defg-hij</span>
+              <span className="text-emerald-400 font-semibold">Live HD Call</span>
             </div>
-          ))}
+            <div className="grid grid-cols-2 gap-3">
+              <div className="h-24 rounded-xl bg-[#292a2d] flex items-center justify-center font-bold text-indigo-300">Host</div>
+              <div className="h-24 rounded-xl bg-[#292a2d] flex items-center justify-center font-bold text-emerald-300">Guest</div>
+            </div>
+            <div className="text-xs text-slate-400 text-center">Waiting room Admit/Decline · Raise Hand · Reactions · In-call Chat</div>
+          </div>
+          <div className="order-1 md:order-2 space-y-4">
+            <span className="text-xs font-bold uppercase tracking-wider text-indigo-600">Video & Huddles</span>
+            <h2 className="text-3xl font-extrabold text-slate-900 leading-tight">
+              Google Meet-style video calls and quick Huddles
+            </h2>
+            <p className="text-sm text-slate-600 leading-relaxed">
+              Start an instant meeting with a shareable code, admit or decline guests from the host waiting room, raise hands, send emoji reactions, or start a quick Huddle in one click.
+            </p>
+          </div>
+        </div>
+
+        {/* Feature 3: Security & S3 */}
+        <div id="security" className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+          <div className="space-y-4">
+            <span className="text-xs font-bold uppercase tracking-wider text-indigo-600">Security & Storage</span>
+            <h2 className="text-3xl font-extrabold text-slate-900 leading-tight">
+              Built for secure, persistent collaboration
+            </h2>
+            <p className="text-sm text-slate-600 leading-relaxed">
+              Every workspace is tenant-isolated with role-based access, 7-day persistent sessions, and presigned AWS S3 uploads for profile avatars and chat attachments.
+            </p>
+          </div>
+          <div className="p-8 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-3">
+            <div className="flex items-center gap-3 p-3 rounded-xl bg-emerald-50 border border-emerald-100">
+              <ShieldCheck className="w-5 h-5 text-emerald-600" />
+              <div className="text-xs font-semibold text-slate-800">7-day persistent encrypted sessions</div>
+            </div>
+            <div className="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <FolderLock className="w-5 h-5 text-indigo-600" />
+              <div className="text-xs font-semibold text-slate-800">Presigned AWS S3 file & avatar storage</div>
+            </div>
+          </div>
         </div>
       </section>
 
