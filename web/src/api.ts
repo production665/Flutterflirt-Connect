@@ -1,3 +1,5 @@
+import { toast } from './components/Toaster';
+
 const API_BASE = import.meta.env.VITE_API_URL || '/api/v1';
 
 export async function apiRequest<T = any>(
@@ -61,7 +63,13 @@ export async function apiRequest<T = any>(
 
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    throw new Error(data.error || `HTTP ${res.status}`);
+    const errMsg = data.error || data.message || `HTTP ${res.status}`;
+    if (res.status !== 401) toast.error(errMsg);
+    throw new Error(errMsg);
+  }
+  const method = (options.method || 'GET').toUpperCase();
+  if ((method === 'PATCH' || method === 'DELETE') && !path.includes('/read')) {
+    toast.success(method === 'DELETE' ? 'Deleted successfully' : 'Saved successfully');
   }
   return data;
 }
