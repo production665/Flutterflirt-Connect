@@ -52,15 +52,27 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </a>
 
             <nav className="hidden lg:flex items-center gap-7 text-sm font-medium text-slate-600">
-              <a href="#features" className="hover:text-slate-900 transition-colors">
+              <button
+                type="button"
+                onClick={() => document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' })}
+                className="hover:text-slate-900 transition-colors cursor-pointer"
+              >
                 Features
-              </a>
-              <a href="#channels" className="hover:text-slate-900 transition-colors">
+              </button>
+              <button
+                type="button"
+                onClick={() => document.getElementById('channels')?.scrollIntoView({ behavior: 'smooth' })}
+                className="hover:text-slate-900 transition-colors cursor-pointer"
+              >
                 Channels & Meet
-              </a>
-              <a href="#security" className="hover:text-slate-900 transition-colors">
+              </button>
+              <button
+                type="button"
+                onClick={() => document.getElementById('security')?.scrollIntoView({ behavior: 'smooth' })}
+                className="hover:text-slate-900 transition-colors cursor-pointer"
+              >
                 Security
-              </a>
+              </button>
             </nav>
           </div>
 
