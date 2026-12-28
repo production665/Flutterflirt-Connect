@@ -169,7 +169,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
           {/* Logged-in Slack-style Workspace Picker */}
           {user && (
-            <div className="max-w-xl mx-auto mt-6 bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 text-left space-y-2.5">
+            <div className="max-w-2xl mx-auto mt-6 bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 text-left space-y-3">
               <div className="flex items-center justify-between px-1">
                 <span className="text-xs font-bold uppercase tracking-wider text-indigo-200">
                   Workspaces for {user.email}
@@ -186,21 +186,24 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               {workspaces.length === 0 ? (
                 <div className="text-xs text-slate-300 px-1 py-2">No workspaces yet. Create one to get started!</div>
               ) : (
-                <div className="divide-y divide-white/10">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-56 overflow-y-auto pr-1">
                   {workspaces.map((ws) => (
-                    <div key={ws.id} className="py-2.5 px-1 flex items-center justify-between gap-3">
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-9 h-9 rounded-xl bg-indigo-600 text-white font-bold flex items-center justify-center text-sm shrink-0">
+                    <div
+                      key={ws.id}
+                      className="p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-between gap-2.5 transition-colors"
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="w-8 h-8 rounded-lg bg-indigo-600 text-white font-bold flex items-center justify-center text-xs shrink-0">
                           {ws.name[0]?.toUpperCase() || 'W'}
                         </div>
                         <div className="min-w-0">
-                          <div className="text-sm font-bold text-white truncate">{ws.name}</div>
-                          <div className="text-[11px] text-slate-300 capitalize">{ws.role || 'member'}</div>
+                          <div className="text-xs font-bold text-white truncate">{ws.name}</div>
+                          <div className="text-[10px] text-slate-300 capitalize">{ws.role || 'member'}</div>
                         </div>
                       </div>
                       <button
                         onClick={() => onLaunchWorkspace?.(ws)}
-                        className="px-4 py-1.5 rounded-lg bg-white text-slate-900 hover:bg-indigo-50 text-xs font-bold shrink-0 cursor-pointer transition-colors"
+                        className="px-3 py-1 rounded-lg bg-white text-slate-900 hover:bg-indigo-50 text-[11px] font-bold shrink-0 cursor-pointer transition-colors"
                       >
                         Launch →
                       </button>
