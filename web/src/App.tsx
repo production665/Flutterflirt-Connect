@@ -258,23 +258,18 @@ export const App: React.FC = () => {
       .catch(() => {});
   }, [currentWorkspace?.id]);
 
-  // Keep cache in sync with live messages (sent/received/edited/deleted)
-  useEffect(() => {
-    if (selectedChannel?.id) {
-      messagesCacheRef.current[selectedChannel.id] = messages;
-    }
-  }, [messages, selectedChannel?.id]);
-
-  // Load messages when selected channel changes
+  // Load messages when selected channel changes (never overwrite new channel cache with old messages)
   useEffect(() => {
     if (!selectedChannel) return;
     const chId = selectedChannel.id;
+    let cancelled = false;
     setMessages(messagesCacheRef.current[chId] || []);
     if (messagesCacheRef.current[chId]) {
       setTimeout(scrollToBottom, 50);
     }
     apiRequest<{ messages: Message[] }>(`/channels/${chId}/messages?limit=50`)
       .then((res) => {
+        if (cancelled) return;
         const list = res.messages || [];
         messagesCacheRef.current[chId] = list;
         setMessages(list);
@@ -302,6 +297,9 @@ export const App: React.FC = () => {
       bc.postMessage({ type: 'clear_unread', channelId: selectedChannel.id });
       bc.close();
     } catch {}
+    return () => {
+      cancelled = true;
+    };
   }, [selectedChannel?.id]);
 
   useEffect(() => {
