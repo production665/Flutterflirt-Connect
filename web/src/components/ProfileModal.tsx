@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { X, User as UserIcon, Camera } from 'lucide-react';
 import { apiRequest } from '../api';
 import { User } from '../types';
@@ -15,7 +15,25 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ user, onClose, onUpd
   const [statusEmoji, setStatusEmoji] = useState(user.status_emoji || '💻');
   const [statusText, setStatusText] = useState(user.status_text || '');
   const [avatarUrl, setAvatarUrl] = useState<string | null>(user.avatar_url || null);
+  const [resolvedAvatarUrl, setResolvedAvatarUrl] = useState<string | null>(null);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
+
+  useEffect(() => {
+    if (!avatarUrl) {
+      setResolvedAvatarUrl(null);
+      return;
+    }
+    if (avatarUrl.includes('/files/') && avatarUrl.includes('/download')) {
+      const idx = avatarUrl.indexOf('/files/');
+      apiRequest<{ download_url?: string }>(avatarUrl.slice(idx))
+        .then((res) => {
+          if (res?.download_url) setResolvedAvatarUrl(res.download_url);
+        })
+        .catch(() => setResolvedAvatarUrl(null));
+    } else {
+      setResolvedAvatarUrl(avatarUrl);
+    }
+  }, [avatarUrl]);
   const [loading, setLoading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -90,8 +108,8 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ user, onClose, onUpd
         <form onSubmit={handleSave} className="p-6 space-y-4">
           <div className="flex items-center gap-4">
             <div className="relative w-16 h-16 rounded-2xl bg-indigo-600 flex items-center justify-center overflow-hidden text-white font-bold text-2xl shrink-0">
-              {avatarUrl ? (
-                <img src={avatarUrl} alt="Avatar" className="w-full h-full object-cover" />
+              {resolvedAvatarUrl ? (
+                <img src={resolvedAvatarUrl} alt="Avatar" className="w-full h-full object-cover" />
               ) : (
                 (fullName || user.email || 'U')[0].toUpperCase()
               )}

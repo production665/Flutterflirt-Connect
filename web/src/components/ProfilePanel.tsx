@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   X,
   Mail,
@@ -52,6 +52,25 @@ export const ProfilePanel: React.FC<ProfilePanelProps> = ({
   const [title, setTitle] = useState(profileUser.title || '');
   const [timezone, setTimezone] = useState(profileUser.timezone || 'Asia/Kolkata');
   const [avatarUrl, setAvatarUrl] = useState(profileUser.avatar_url || '');
+  const [resolvedAvatarUrl, setResolvedAvatarUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    const raw = profileUser.avatar_url;
+    if (!raw) {
+      setResolvedAvatarUrl(null);
+      return;
+    }
+    if (raw.includes('/files/') && raw.includes('/download')) {
+      const idx = raw.indexOf('/files/');
+      apiRequest<{ download_url?: string }>(raw.slice(idx))
+        .then((res) => {
+          if (res?.download_url) setResolvedAvatarUrl(res.download_url);
+        })
+        .catch(() => setResolvedAvatarUrl(null));
+    } else {
+      setResolvedAvatarUrl(raw);
+    }
+  }, [profileUser.avatar_url]);
   const [statusEmoji, setStatusEmoji] = useState(profileUser.status_emoji || '💻');
   const [statusText, setStatusText] = useState(profileUser.status_text || '');
   const [saving, setSaving] = useState(false);
@@ -155,9 +174,9 @@ export const ProfilePanel: React.FC<ProfilePanelProps> = ({
         {/* Avatar + Name Card */}
         <div className="flex flex-col items-center text-center">
           <div className="relative mb-4">
-            {profileUser.avatar_url ? (
+            {resolvedAvatarUrl ? (
               <img
-                src={profileUser.avatar_url}
+                src={resolvedAvatarUrl}
                 alt={profileUser.full_name}
                 className="w-28 h-28 rounded-2xl object-cover shadow-md border border-slate-200"
               />
