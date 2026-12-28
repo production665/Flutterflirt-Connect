@@ -54,6 +54,7 @@ export const App: React.FC = () => {
   const [channels, setChannels] = useState<Channel[]>([]);
   const [selectedChannel, setSelectedChannel] = useState<Channel | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
+  const messagesCacheRef = useRef<Record<string, Message[]>>({});
   const [threadMessage, setThreadMessage] = useState<Message | null>(null);
   const [typingUsers, setTypingUsers] = useState<string[]>([]);
   const [onlineCount, setOnlineCount] = useState<number>(1);
@@ -260,9 +261,16 @@ export const App: React.FC = () => {
   // Load messages when selected channel changes
   useEffect(() => {
     if (!selectedChannel) return;
-    apiRequest<{ messages: Message[] }>(`/channels/${selectedChannel.id}/messages?limit=50`)
+    const chId = selectedChannel.id;
+    if (messagesCacheRef.current[chId]) {
+      setMessages(messagesCacheRef.current[chId]);
+      setTimeout(scrollToBottom, 50);
+    }
+    apiRequest<{ messages: Message[] }>(`/channels/${chId}/messages?limit=50`)
       .then((res) => {
-        setMessages(res.messages || []);
+        const list = res.messages || [];
+        messagesCacheRef.current[chId] = list;
+        setMessages(list);
         setTimeout(scrollToBottom, 100);
       })
       .catch((err) => console.error(err));
