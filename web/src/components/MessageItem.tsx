@@ -30,6 +30,75 @@ interface MessageItemProps {
 
 const COMMON_EMOJIS = ['👍', '❤️', '🔥', '🎉', '🚀', '👀'];
 
+const fileUrlCache = new Map<string, string>();
+
+const isImageFile = (file: { mime_type?: string; filename?: string }) =>
+  Boolean(file.mime_type?.startsWith('image/') || /\.(png|jpe?g|gif|webp|svg)$/i.test(file.filename || ''));
+
+const InlineAttachment: React.FC<{
+  file: { id: string; filename: string; mime_type?: string; size_bytes?: number };
+  onPreview: (url: string, filename: string) => void;
+}> = ({ file, onPreview }) => {
+  const isImg = isImageFile(file);
+  const [url, setUrl] = useState<string | null>(() => fileUrlCache.get(file.id) || null);
+
+  React.useEffect(() => {
+    if (!isImg || url) return;
+    apiRequest<{ download_url: string }>(`/files/${file.id}/download`)
+      .then((res) => {
+        if (res?.download_url) {
+          fileUrlCache.set(file.id, res.download_url);
+          setUrl(res.download_url);
+        }
+      })
+      .catch(() => {});
+  }, [file.id, isImg, url]);
+
+  if (isImg) {
+    return (
+      <div className="mt-1">
+        {url ? (
+          <img
+            src={url}
+            alt={file.filename}
+            onClick={() => onPreview(url, file.filename)}
+            className="max-w-xs max-h-60 rounded-xl border border-slate-200 shadow-sm object-cover cursor-pointer hover:opacity-95 transition-opacity"
+            title="Click to preview"
+          />
+        ) : (
+          <div className="w-56 h-36 rounded-xl bg-slate-100 animate-pulse border border-slate-200" />
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={async () => {
+        try {
+          const cached = fileUrlCache.get(file.id);
+          const dl = cached || (await apiRequest<{ download_url: string }>(`/files/${file.id}/download`))?.download_url;
+          if (dl) {
+            fileUrlCache.set(file.id, dl);
+            window.open(dl, '_blank', 'noopener,noreferrer');
+          }
+        } catch (err) {
+          console.error('Failed to open file:', err);
+        }
+      }}
+      className="inline-flex items-center gap-2.5 px-3 py-2 border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40 rounded-xl bg-white text-xs text-slate-700 max-w-sm shadow-sm transition-colors cursor-pointer"
+      title="Click to open/download file"
+    >
+      <FileText className="w-4 h-4 text-indigo-500 flex-shrink-0" />
+      <span className="truncate font-medium">{file.filename}</span>
+      <span className="text-slate-400">
+        ({Math.max(1, Math.round((file.size_bytes || 0) / 1024))} KB)
+      </span>
+    </button>
+  );
+};
+
 export const MessageItem: React.FC<MessageItemProps> = ({
   message,
   currentUser,
@@ -45,6 +114,7 @@ export const MessageItem: React.FC<MessageItemProps> = ({
 }) => {
   const [isEditing, setIsEditing] = useState(false);
   const [editBody, setEditBody] = useState(message.body);
+  const [previewImage, setPreviewImage] = useState<{ url: string; filename: string } | null>(null);
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
 
   const isAuthor = message.user_id === currentUser?.id;
@@ -172,27 +242,49 @@ export const MessageItem: React.FC<MessageItemProps> = ({
         {message.files && message.files.length > 0 && (
           <div className="mt-2 flex flex-wrap gap-2">
             {message.files.map((file) => (
-              <button
+              <InlineAttachment
                 key={file.id}
-                type="button"
-                onClick={async () => {
-                  try {
-                    const res = await apiRequest<{ download_url: string }>(`/files/${file.id}/download`);
-                    if (res?.download_url) window.open(res.download_url, '_blank', 'noopener,noreferrer');
-                  } catch (err) {
-                    console.error('Failed to open file:', err);
-                  }
-                }}
-                className="inline-flex items-center gap-2.5 px-3 py-2 border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40 rounded-xl bg-white text-xs text-slate-700 max-w-sm shadow-sm transition-colors cursor-pointer"
-                title="Click to open/download file"
-              >
-                <FileText className="w-4 h-4 text-indigo-500 flex-shrink-0" />
-                <span className="truncate font-medium">{file.filename}</span>
-                <span className="text-slate-400">
-                  ({Math.max(1, Math.round((file.size_bytes || 0) / 1024))} KB)
-                </span>
-              </button>
+                file={file}
+                onPreview={(url, filename) => setPreviewImage({ url, filename })}
+              />
             ))}
+          </div>
+        )}
+
+        {/* In-App Slack-Style Image Lightbox */}
+        {previewImage && (
+          <div
+            onClick={() => setPreviewImage(null)}
+            className="fixed inset-0 z-[9999] bg-black/85 backdrop-blur-sm flex flex-col items-center justify-center p-4"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-4xl flex items-center justify-between text-white mb-3 px-2"
+            >
+              <span className="text-sm font-semibold truncate">{previewImage.filename}</span>
+              <div className="flex items-center gap-3">
+                <a
+                  href={previewImage.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold"
+                >
+                  Download
+                </a>
+                <button
+                  onClick={() => setPreviewImage(null)}
+                  className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold cursor-pointer"
+                >
+                  ✕ Close
+                </button>
+              </div>
+            </div>
+            <img
+              src={previewImage.url}
+              alt={previewImage.filename}
+              onClick={(e) => e.stopPropagation()}
+              className="max-h-[82vh] max-w-full rounded-xl shadow-2xl object-contain"
+            />
           </div>
         )}
 
