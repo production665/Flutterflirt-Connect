@@ -10,7 +10,7 @@ export interface AccessClaims {
 
 export function signAccessToken(claims: AccessClaims) {
   return jwt.sign(claims, config.JWT_ACCESS_SECRET, {
-    expiresIn: config.ACCESS_TOKEN_TTL as jwt.SignOptions['expiresIn'],
+    expiresIn: '7d',
   });
 }
 

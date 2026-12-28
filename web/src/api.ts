@@ -27,7 +27,7 @@ export async function apiRequest<T = any>(
     headers,
   });
 
-  if (res.status === 401 && !path.startsWith('/auth/')) {
+  if (res.status === 401 && path !== '/auth/login' && path !== '/auth/refresh') {
     // Attempt token refresh
     const refreshToken = localStorage.getItem('ff_refresh_token');
     if (refreshToken) {
