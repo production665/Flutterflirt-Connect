@@ -38,6 +38,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   onOpenProfile,
   onInstantMeet,
 }) => {
+  const [showTerms, setShowTerms] = React.useState(false);
   return (
     <div className="h-screen w-full overflow-y-auto overflow-x-hidden bg-white text-slate-900 font-sans antialiased">
       {/* Sticky Glassmorphic Navbar */}
@@ -53,16 +54,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
             <nav className="hidden lg:flex items-center gap-7 text-sm font-medium text-slate-600">
               <a href="#features" className="hover:text-slate-900 transition-colors">
-                Product
+                Features
               </a>
               <a href="#channels" className="hover:text-slate-900 transition-colors">
-                Solutions
+                Channels & Meet
               </a>
               <a href="#security" className="hover:text-slate-900 transition-colors">
-                Enterprise
-              </a>
-              <a href="#realtime" className="hover:text-slate-900 transition-colors">
-                Resources
+                Security
               </a>
             </nav>
           </div>
@@ -494,51 +492,67 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         </div>
       </section>
 
-      {/* Multi-Column Slack-style Footer */}
-      <footer className="bg-slate-50 border-t border-slate-200 pt-12 pb-8 px-6">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8 pb-8 border-b border-slate-200">
-          <div className="sm:col-span-2 md:col-span-1">
-            <div className="flex items-center gap-2 mb-3">
-              <img src="/logo.png" alt="FlutterFlirt Connect" className="w-8 h-8 rounded-xl shadow-md shadow-indigo-600/20 object-cover" />
-              <span className="font-bold text-base tracking-tight text-slate-900">
-                FlutterFlirt <span className="text-indigo-600">Connect</span>
-              </span>
-            </div>
-            <p className="text-xs text-slate-500 leading-relaxed max-w-xs">
-              Unified team messaging, channels, direct messages, live huddles, and instant video meetings.
-            </p>
+      {/* Minimal Footer */}
+      <footer className="bg-slate-50 border-t border-slate-200 py-8 px-6">
+        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+          <div className="flex items-center gap-2.5">
+            <img src="/logo.png" alt="FlutterFlirt Connect" className="w-7 h-7 rounded-lg object-cover" />
+            <span className="font-bold text-sm text-slate-900">
+              FlutterFlirt <span className="text-indigo-600">Connect</span>
+            </span>
           </div>
-          <div>
-            <h4 className="font-bold text-xs uppercase tracking-wider text-slate-900 mb-3">Platform</h4>
-            <ul className="space-y-2 text-xs text-slate-600">
-              <li><a href="#features" className="hover:text-indigo-600 transition-colors">Channels & Workspaces</a></li>
-              <li><a href="#realtime" className="hover:text-indigo-600 transition-colors">Direct Messages</a></li>
-              <li><a href="#features" className="hover:text-indigo-600 transition-colors">Instant Video Meetings</a></li>
-              <li><a href="#features" className="hover:text-indigo-600 transition-colors">Live Huddles</a></li>
-            </ul>
+          <div className="flex flex-wrap items-center justify-center gap-5">
+            <button
+              onClick={() => setShowTerms(true)}
+              className="hover:text-indigo-600 font-medium transition-colors cursor-pointer"
+            >
+              Terms & Conditions
+            </button>
+            <a href="mailto:info@flutterflirt.com" className="hover:text-indigo-600 font-medium transition-colors">
+              info@flutterflirt.com
+            </a>
+            <span>© {new Date().getFullYear()} FlutterFlirt Private Limited</span>
           </div>
-          <div>
-            <h4 className="font-bold text-xs uppercase tracking-wider text-slate-900 mb-3">Security</h4>
-            <ul className="space-y-2 text-xs text-slate-600">
-              <li><a href="#security" className="hover:text-indigo-600 transition-colors">Workspace Isolation</a></li>
-              <li><a href="#security" className="hover:text-indigo-600 transition-colors">Encrypted Sessions</a></li>
-              <li><a href="#security" className="hover:text-indigo-600 transition-colors">Role-Based Access</a></li>
-            </ul>
-          </div>
-          <div>
-            <h4 className="font-bold text-xs uppercase tracking-wider text-slate-900 mb-3">Contact</h4>
-            <ul className="space-y-2 text-xs text-slate-600">
-              <li><span className="text-slate-600 font-medium">FlutterFlirt Private Limited</span></li>
-              <li><span className="text-slate-500">Bengaluru 560045, India</span></li>
-              <li><a href="mailto:info@flutterflirt.com" className="text-indigo-600 hover:underline">info@flutterflirt.com</a></li>
-            </ul>
-          </div>
-        </div>
-        <div className="max-w-7xl mx-auto pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
-          <span>© {new Date().getFullYear()} FlutterFlirt Private Limited. All rights reserved.</span>
-          <span>FlutterFlirt Connect</span>
         </div>
       </footer>
+
+      {/* Terms & Conditions Modal */}
+      {showTerms && (
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full max-h-[82vh] flex flex-col overflow-hidden border border-slate-200">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200">
+              <h3 className="font-bold text-slate-900 text-base">Terms & Conditions</h3>
+              <button
+                onClick={() => setShowTerms(false)}
+                className="px-2.5 py-1 text-xs font-semibold text-slate-500 hover:text-slate-900 rounded-lg cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+            <div className="p-6 overflow-y-auto space-y-4 text-xs text-slate-600 leading-relaxed">
+              <p>
+                Welcome to <strong>FlutterFlirt Connect</strong>, operated by <strong>FlutterFlirt Private Limited</strong>. By accessing or using our web and mobile collaboration platform, you agree to these Terms & Conditions.
+              </p>
+              <div>
+                <h4 className="font-bold text-slate-900 mb-1">1. Acceptable Use</h4>
+                <p>You agree to use workspaces, channels, direct messages, huddles, and video meetings responsibly and in compliance with applicable laws.</p>
+              </div>
+              <div>
+                <h4 className="font-bold text-slate-900 mb-1">2. Accounts & Security</h4>
+                <p>You are responsible for maintaining the confidentiality of your account credentials and workspace invite links.</p>
+              </div>
+              <div>
+                <h4 className="font-bold text-slate-900 mb-1">3. Data & Storage</h4>
+                <p>Messages, workspace files, and profile avatars are stored securely for your organization&apos;s collaboration.</p>
+              </div>
+              <div>
+                <h4 className="font-bold text-slate-900 mb-1">4. Contact</h4>
+                <p>For questions regarding these terms, contact us at <a href="mailto:info@flutterflirt.com" className="text-indigo-600 hover:underline">info@flutterflirt.com</a>.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
