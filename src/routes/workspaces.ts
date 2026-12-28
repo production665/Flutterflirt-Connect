@@ -131,9 +131,13 @@ r.post('/:wsId/invites', ah(async (req, res) => {
   if (b.email) {
     const ws = await one<{ name: string }>(`SELECT name FROM workspaces WHERE id = $1`, [req.params.wsId]);
     const inviter = await one<{ full_name: string }>(`SELECT full_name FROM users WHERE id = $1`, [uid(req)]);
+    const reqOrigin = typeof req.headers.origin === 'string' && req.headers.origin.startsWith('http')
+      ? req.headers.origin
+      : '';
     const frontendOrigin =
-      (process.env.CORS_ORIGINS || '').split(',').map((s) => s.trim()).find((s) => s && s !== '*') ||
-      'http://localhost:3000';
+      reqOrigin ||
+      (process.env.CORS_ORIGINS || '').split(',').map((s) => s.trim()).find((s) => s.startsWith('https://')) ||
+      'https://www.flutterflirt.si';
     const inviteUrl = `${frontendOrigin.replace(/\/$/, '')}/invite/${token}`;
     try {
       emailSent = await Promise.race([
