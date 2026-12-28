@@ -299,6 +299,12 @@ export const App: React.FC = () => {
     return () => bc?.close();
   }, []);
 
+  useEffect(() => {
+    if (user && typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'default') {
+      Notification.requestPermission().catch(() => {});
+    }
+  }, [user?.id]);
+
   // Setup WebSocket connection
   useEffect(() => {
     if (!token) return;
@@ -320,6 +326,26 @@ export const App: React.FC = () => {
             c.id === msg.channel_id ? { ...c, unread: (c.unread || 0) + 1 } : c
           )
         );
+      }
+
+      if (
+        typeof document !== 'undefined' &&
+        document.hidden &&
+        'Notification' in window &&
+        Notification.permission === 'granted' &&
+        msg.user_id !== user?.id
+      ) {
+        const bodyLower = (msg.body || '').toLowerCase();
+        const myName = (user?.full_name || '').toLowerCase();
+        const isMention =
+          (myName && bodyLower.includes(`@${myName}`)) ||
+          bodyLower.includes('@here') ||
+          bodyLower.includes('@channel');
+        if (isMention || msg.channel_id !== selectedChannel?.id) {
+          new Notification((msg as any).sender_name || (msg as any).user?.full_name || 'FlutterFlirt Connect', {
+            body: msg.body || 'New message',
+          });
+        }
       }
     });
 
