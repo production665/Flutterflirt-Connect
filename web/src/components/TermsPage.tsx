@@ -31,7 +31,7 @@ const SECTIONS = [
 
 export const TermsPage: React.FC = () => {
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-slate-900 overflow-y-auto">
+    <div className="h-screen bg-[#F8FAFC] text-slate-900 overflow-y-auto">
       <header className="sticky top-0 z-20 bg-white/90 backdrop-blur border-b border-slate-200/80">
         <div className="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between">
           <a href="/" className="flex items-center gap-2.5">
