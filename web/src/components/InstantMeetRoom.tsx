@@ -358,7 +358,8 @@ export const InstantMeetRoom: React.FC<InstantMeetRoomProps> = ({
           setUnreadChat((c) => c + 1);
         } else if (msg.type === 'mute') {
           const myId = room.localParticipant.identity;
-          if ((msg.targetId === 'all' || msg.targetId === myId) && !isHost && !savedSession?.isHost) {
+          const myLkId = roomRef.current?.localParticipant?.identity || sessionStorage.getItem(`meet_identity_${roomId}`);
+          if ((msg.targetId === 'all' || msg.targetId === myId || (myLkId && msg.targetId === myLkId)) && !isEffectiveHost) {
             room.localParticipant.setMicrophoneEnabled(false).catch(() => {});
             setMicOn(false);
           }
@@ -459,7 +460,7 @@ export const InstantMeetRoom: React.FC<InstantMeetRoomProps> = ({
         if (track && localVideoRef.current) track.detach(localVideoRef.current);
       };
     }
-  }, [stage, camOn, screenOn]);
+  }, [stage, camOn, screenOn, pinnedId]);
 
   // Web Speech API live captions & translation
   useEffect(() => {
