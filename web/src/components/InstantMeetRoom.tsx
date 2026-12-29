@@ -107,8 +107,13 @@ export const InstantMeetRoom: React.FC<InstantMeetRoomProps> = ({
     return `${secs}s`;
   };
 
+  const isEffectiveHost =
+    isHost ||
+    !!savedSession?.isHost ||
+    (typeof window !== 'undefined' && localStorage.getItem(`ff_meet_host_${roomId}`) === '1');
+
   const [displayName, setDisplayName] = useState(
-    savedSession?.name || defaultName || (isHost ? 'Host' : '')
+    savedSession?.name || defaultName || (isEffectiveHost ? 'Host' : '')
   );
   const [stage, setStage] = useState<'prejoin' | 'waiting' | 'in_call' | 'declined' | 'error'>(
     savedSession && !isBeforeScheduled ? 'in_call' : 'prejoin'
@@ -174,7 +179,7 @@ export const InstantMeetRoom: React.FC<InstantMeetRoomProps> = ({
   // Prevent accidental mobile Back button from leaving the meeting
   useEffect(() => {
     if (stage !== 'in_call') return;
-    sessionStorage.setItem('ff_meet_session', JSON.stringify({ roomId, name: displayName, isHost: isHost || !!savedSession?.isHost }));
+    sessionStorage.setItem('ff_meet_session', JSON.stringify({ roomId, name: displayName, isHost: isEffectiveHost }));
     window.history.pushState({ inMeet: true, roomId }, '', `/meet/${roomId}`);
     const onPopState = () => {
       window.history.pushState({ inMeet: true, roomId }, '', `/meet/${roomId}`);
@@ -245,8 +250,8 @@ export const InstantMeetRoom: React.FC<InstantMeetRoomProps> = ({
 
     if ((autoJoin || savedSession) && !isBeforeScheduled) {
       socket.on('connect', () => {
-        if (savedSession?.isHost) {
-          socket.emit('meet.create', { roomId, name: savedSession.name || 'Host' });
+        if (isEffectiveHost) {
+          socket.emit('meet.create', { roomId, name: savedSession?.name || displayName || 'Host' });
         } else {
           socket.emit('meet.request_join', { roomId, name: savedSession?.name || displayName || 'Member' });
         }
@@ -499,7 +504,7 @@ export const InstantMeetRoom: React.FC<InstantMeetRoomProps> = ({
     setDisplayName(name);
     const socket = socketRef.current;
     if (!socket) return;
-    if (isHost) {
+    if (isEffectiveHost) {
       socket.emit('meet.create', { roomId, name });
     } else {
       setStage('waiting');
@@ -829,7 +834,7 @@ export const InstantMeetRoom: React.FC<InstantMeetRoomProps> = ({
       )}
 
       {/* Host Admit / Decline Waiting Room Requests */}
-      {(isHost || savedSession?.isHost) && joinRequests.length > 0 && (
+      {isEffectiveHost && joinRequests.length > 0 && (
         <div className="fixed top-16 right-4 z-[100] flex flex-col gap-2 max-w-xs w-full">
           {joinRequests.map((req) => (
             <div

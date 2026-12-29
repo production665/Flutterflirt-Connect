@@ -23,7 +23,11 @@ export const ScheduleMeetingModal: React.FC<ScheduleMeetingModalProps> = ({ onCl
     return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
   });
   const [durationMin, setDurationMin] = useState(30);
-  const [roomCode] = useState(genCode);
+  const [roomCode] = useState(() => {
+    const code = genCode();
+    try { localStorage.setItem(`ff_meet_host_${code}`, '1'); } catch {}
+    return code;
+  });
   const [copied, setCopied] = useState(false);
 
   const start = new Date(dateTime || Date.now());
