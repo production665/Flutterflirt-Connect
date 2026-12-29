@@ -962,6 +962,8 @@ export const InstantMeetRoom: React.FC<InstantMeetRoomProps> = ({
               ? 'min-h-[220px] w-full h-full lg:col-span-3 lg:order-first bg-black'
               : hasPresenter
               ? 'aspect-video self-center max-h-48 w-full'
+              : participantCount === 3
+              ? 'min-h-[160px] sm:min-h-[220px] order-last col-span-2 w-full sm:w-[calc(50%-0.5rem)] mx-auto'
               : 'min-h-[160px] sm:min-h-[220px] w-full'
           }`}
         >
