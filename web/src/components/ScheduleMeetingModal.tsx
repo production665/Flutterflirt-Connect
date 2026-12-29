@@ -26,10 +26,9 @@ export const ScheduleMeetingModal: React.FC<ScheduleMeetingModalProps> = ({ onCl
   const [roomCode] = useState(genCode);
   const [copied, setCopied] = useState(false);
 
-  const meetUrl = `${typeof window !== 'undefined' ? window.location.origin : 'https://www.flutterflirt.si'}/meet/${roomCode}`;
-
   const start = new Date(dateTime || Date.now());
   const end = new Date(start.getTime() + durationMin * 60000);
+  const meetUrl = `${typeof window !== 'undefined' ? window.location.origin : 'https://www.flutterflirt.si'}/meet/${roomCode}?t=${start.getTime()}&title=${encodeURIComponent(title || 'Scheduled Meeting')}`;
 
   const gcalUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(
     title || 'FlutterFlirt Meet'

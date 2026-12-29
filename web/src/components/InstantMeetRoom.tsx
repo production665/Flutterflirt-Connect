@@ -84,6 +84,29 @@ export const InstantMeetRoom: React.FC<InstantMeetRoomProps> = ({
     }
   })();
 
+  const searchParams = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
+  const scheduledAtRaw = searchParams?.get('t');
+  const scheduledAt = scheduledAtRaw && !Number.isNaN(Number(scheduledAtRaw)) ? Number(scheduledAtRaw) : null;
+  const scheduledTitle = searchParams?.get('title') || 'Scheduled Meeting';
+  const [now, setNow] = useState(() => Date.now());
+  const isBeforeScheduled = Boolean(scheduledAt && now < scheduledAt);
+
+  useEffect(() => {
+    if (!scheduledAt || now >= scheduledAt) return;
+    const id = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, [scheduledAt, now]);
+
+  const formatCountdown = (ms: number) => {
+    const totalSec = Math.max(0, Math.floor(ms / 1000));
+    const hrs = Math.floor(totalSec / 3600);
+    const mins = Math.floor((totalSec % 3600) / 60);
+    const secs = totalSec % 60;
+    if (hrs > 0) return `${hrs}h ${mins}m ${secs}s`;
+    if (mins > 0) return `${mins}m ${secs}s`;
+    return `${secs}s`;
+  };
+
   const [displayName, setDisplayName] = useState(
     savedSession?.name || defaultName || (isHost ? 'Host' : '')
   );
@@ -595,13 +618,31 @@ export const InstantMeetRoom: React.FC<InstantMeetRoomProps> = ({
             <ArrowLeft className="w-3.5 h-3.5" /> Back to Home
           </button>
           <h2 className="text-xl font-bold mb-1">
-            {isHost ? 'Start Instant Meeting' : 'Ready to join?'}
+            {isBeforeScheduled
+              ? scheduledTitle
+              : isHost
+              ? 'Start Instant Meeting'
+              : 'Ready to join?'}
           </h2>
           <p className="text-xs text-slate-400 mb-5">
-            {isHost
+            {isBeforeScheduled && scheduledAt
+              ? `This meeting is scheduled for ${new Date(scheduledAt).toLocaleString([], {
+                  dateStyle: 'medium',
+                  timeStyle: 'short',
+                })}.`
+              : isHost
               ? 'No sign-in required. Start your meeting and share the link.'
               : 'Enter your name and ask the host to let you in.'}
           </p>
+
+          {isBeforeScheduled && scheduledAt && (
+            <div className="mb-4 px-3.5 py-2.5 rounded-xl bg-indigo-500/10 border border-indigo-500/30 text-indigo-300 text-xs font-medium flex items-center justify-between">
+              <span>Meeting starts in</span>
+              <span className="font-mono font-semibold text-white">
+                {formatCountdown(scheduledAt - now)}
+              </span>
+            </div>
+          )}
 
           <label className="block text-xs font-semibold text-slate-300 mb-1.5">Your Name</label>
           <input
@@ -639,9 +680,18 @@ export const InstantMeetRoom: React.FC<InstantMeetRoomProps> = ({
 
           <button
             onClick={handleStartOrAskToJoin}
-            className="w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-xl transition-colors cursor-pointer"
+            disabled={isBeforeScheduled}
+            className={`w-full py-3 font-semibold rounded-xl transition-colors ${
+              isBeforeScheduled
+                ? 'bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-700'
+                : 'bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer'
+            }`}
           >
-            {isHost ? 'Start Meeting Now' : 'Ask to Join'}
+            {isBeforeScheduled
+              ? 'Waiting for scheduled time...'
+              : isHost
+              ? 'Start Meeting Now'
+              : 'Ask to Join'}
           </button>
         </div>
       </div>
