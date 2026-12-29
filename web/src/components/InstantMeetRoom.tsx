@@ -111,7 +111,7 @@ export const InstantMeetRoom: React.FC<InstantMeetRoomProps> = ({
     savedSession?.name || defaultName || (isHost ? 'Host' : '')
   );
   const [stage, setStage] = useState<'prejoin' | 'waiting' | 'in_call' | 'declined' | 'error'>(
-    savedSession ? 'in_call' : 'prejoin'
+    savedSession && !isBeforeScheduled ? 'in_call' : 'prejoin'
   );
   const [errorMsg, setErrorMsg] = useState('');
   const [micOn, setMicOn] = useState(true);
@@ -243,7 +243,7 @@ export const InstantMeetRoom: React.FC<InstantMeetRoomProps> = ({
       setRaisedHands((prev) => ({ ...prev, [data.peerId]: !!data.raised }));
     });
 
-    if (autoJoin || savedSession) {
+    if ((autoJoin || savedSession) && !isBeforeScheduled) {
       socket.on('connect', () => {
         if (savedSession?.isHost) {
           socket.emit('meet.create', { roomId, name: savedSession.name || 'Host' });
@@ -494,6 +494,7 @@ export const InstantMeetRoom: React.FC<InstantMeetRoomProps> = ({
   }, [captionsOn, stage, targetLang, displayName]);
 
   const handleStartOrAskToJoin = () => {
+    if (isBeforeScheduled) return;
     const name = displayName.trim() || (isHost ? 'Host' : 'Guest');
     setDisplayName(name);
     const socket = socketRef.current;
