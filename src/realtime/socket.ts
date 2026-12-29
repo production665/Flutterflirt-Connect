@@ -66,9 +66,15 @@ export function createRealtime(http: HttpServer) {
     socket.on('meet.create', (payload: { roomId: string; name: string }) => {
       const { roomId, name } = payload || {};
       if (!roomId) return;
-      const peers = new Map<string, string>();
-      peers.set(socket.id, name || 'Host');
-      meetRooms.set(roomId, { hostSocketId: socket.id, peers, blockedNames: new Set() });
+      const existing = meetRooms.get(roomId);
+      if (existing) {
+        existing.hostSocketId = socket.id;
+        existing.peers.set(socket.id, name || 'Host');
+      } else {
+        const peers = new Map<string, string>();
+        peers.set(socket.id, name || 'Host');
+        meetRooms.set(roomId, { hostSocketId: socket.id, peers, blockedNames: new Set() });
+      }
       socket.join(`meet:${roomId}`);
       socket.emit('meet.created', { roomId });
     });
