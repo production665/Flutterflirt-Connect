@@ -549,7 +549,19 @@ export const InstantMeetRoom: React.FC<InstantMeetRoomProps> = ({
     const next = !camOn;
     setCamOn(next);
     if (roomRef.current) {
-      await roomRef.current.localParticipant.setCameraEnabled(next).catch(() => setCamOn(!next));
+      try {
+        await roomRef.current.localParticipant.setCameraEnabled(next);
+        if (next && localVideoRef.current) {
+          const camPub = roomRef.current.localParticipant.getTrackPublication(Track.Source.Camera);
+          if (camPub?.track) {
+            (camPub.track as LocalVideoTrack).attach(localVideoRef.current);
+          }
+        }
+      } catch (err: any) {
+        setCamOn(!next);
+        setNotice(err?.message || 'Could not access camera. Please check browser permissions.');
+        setTimeout(() => setNotice(null), 4000);
+      }
     }
   };
 
