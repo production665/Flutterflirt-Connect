@@ -112,6 +112,14 @@ export const InstantMeetRoom: React.FC<InstantMeetRoomProps> = ({
     !!savedSession?.isHost ||
     (typeof window !== 'undefined' && localStorage.getItem(`ff_meet_host_${roomId}`) === '1');
 
+  useEffect(() => {
+    if (isHost && roomId) {
+      try {
+        localStorage.setItem(`ff_meet_host_${roomId}`, '1');
+      } catch {}
+    }
+  }, [isHost, roomId]);
+
   const [displayName, setDisplayName] = useState(
     savedSession?.name || defaultName || (isEffectiveHost ? 'Host' : '')
   );
