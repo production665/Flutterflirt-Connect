@@ -892,11 +892,14 @@ export const InstantMeetRoom: React.FC<InstantMeetRoomProps> = ({
                 )}
                 {activePresenter.peer.videoTrack ? (
                   <video
+                    key={activePresenter.peer.videoTrack.sid || activePresenter.peer.identity}
                     autoPlay
                     playsInline
                     muted
                     ref={(el) => {
-                      if (el && activePresenter.peer.videoTrack) activePresenter.peer.videoTrack.attach(el);
+                      if (el && activePresenter.peer.videoTrack) {
+                        activePresenter.peer.videoTrack.attach(el);
+                      }
                     }}
                     className={`w-full h-full ${activePresenter.peer.isScreenShare ? 'object-contain bg-black' : 'object-cover'}`}
                   />
