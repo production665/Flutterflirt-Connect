@@ -278,7 +278,7 @@ export const InstantMeetRoom: React.FC<InstantMeetRoomProps> = ({
         let audioTrack: RemoteAudioTrack | null = null;
         let isScreenShare = false;
         p.trackPublications.forEach((pub) => {
-          if (pub.track && pub.isSubscribed) {
+          if (pub.track && pub.isSubscribed && !pub.isMuted) {
             if (pub.source === Track.Source.ScreenShare && pub.track.kind === Track.Kind.Video) {
               videoTrack = pub.track as RemoteVideoTrack;
               isScreenShare = true;
@@ -306,6 +306,8 @@ export const InstantMeetRoom: React.FC<InstantMeetRoomProps> = ({
     room.on(RoomEvent.TrackUnsubscribed, syncLkPeers);
     room.on(RoomEvent.TrackPublished, syncLkPeers);
     room.on(RoomEvent.TrackUnpublished, syncLkPeers);
+    room.on(RoomEvent.TrackMuted, syncLkPeers);
+    room.on(RoomEvent.TrackUnmuted, syncLkPeers);
     room.on(RoomEvent.ActiveSpeakersChanged, (speakers) => {
       const map: Record<string, boolean> = {};
       speakers.forEach((p) => {
