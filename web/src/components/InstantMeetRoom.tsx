@@ -444,22 +444,25 @@ export const InstantMeetRoom: React.FC<InstantMeetRoomProps> = ({
   useEffect(() => {
     const room = roomRef.current;
     if (!room || stage !== 'in_call') return;
-    if (screenOn && screenVideoRef.current) {
+    let screenTrack: LocalVideoTrack | undefined;
+    let camTrack: LocalVideoTrack | undefined;
+    const screenEl = screenVideoRef.current;
+    const camEl = localVideoRef.current;
+
+    if (screenOn && screenEl) {
       const pub = room.localParticipant.getTrackPublication(Track.Source.ScreenShare);
-      const track = pub?.track as LocalVideoTrack | undefined;
-      if (track) track.attach(screenVideoRef.current);
-      return () => {
-        if (track && screenVideoRef.current) track.detach(screenVideoRef.current);
-      };
+      screenTrack = pub?.track as LocalVideoTrack | undefined;
+      if (screenTrack) screenTrack.attach(screenEl);
     }
-    if (camOn && localVideoRef.current) {
+    if (camOn && camEl) {
       const pub = room.localParticipant.getTrackPublication(Track.Source.Camera);
-      const track = pub?.track as LocalVideoTrack | undefined;
-      if (track) track.attach(localVideoRef.current);
-      return () => {
-        if (track && localVideoRef.current) track.detach(localVideoRef.current);
-      };
+      camTrack = pub?.track as LocalVideoTrack | undefined;
+      if (camTrack) camTrack.attach(camEl);
     }
+    return () => {
+      if (screenTrack && screenEl) screenTrack.detach(screenEl);
+      if (camTrack && camEl) camTrack.detach(camEl);
+    };
   }, [stage, camOn, screenOn, pinnedId]);
 
   // Web Speech API live captions & translation
