@@ -29,7 +29,6 @@ import {
   X,
   Pin,
   PinOff,
-  Captions,
 } from 'lucide-react';
 
 const API_BASE =
@@ -146,8 +145,7 @@ export const InstantMeetRoom: React.FC<InstantMeetRoomProps> = ({
   const [pinnedId, setPinnedId] = useState<string | null>(null);
   const [activeSpeakers, setActiveSpeakers] = useState<Record<string, boolean>>({});
   const [captionsOn, setCaptionsOn] = useState(false);
-  const [targetLang, setTargetLang] = useState('English');
-  const [showLangMenu, setShowLangMenu] = useState(false);
+  const [targetLang] = useState('English');
   const [captionLine, setCaptionLine] = useState<{ sender: string; text: string } | null>(null);
   const [unreadChat, setUnreadChat] = useState(0);
   const [chatInput, setChatInput] = useState('');
