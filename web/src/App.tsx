@@ -24,6 +24,7 @@ const CollaborationHubModal = lazy(() =>
 import { PollsModal } from './components/PollsModal';
 import { Toaster } from './components/Toaster';
 import { TermsPage } from './components/TermsPage';
+import { ChildSafetyPage } from './components/ChildSafetyPage';
 import { NotFoundPage } from './components/NotFoundPage';
 import { HuddlesView } from './components/HuddlesView';
 import { DirectoriesView } from './components/DirectoriesView';
@@ -578,11 +579,16 @@ export const App: React.FC = () => {
     return <TermsPage />;
   }
 
+  if (typeof window !== 'undefined' && window.location.pathname === '/child-safety') {
+    return <ChildSafetyPage />;
+  }
+
   if (typeof window !== 'undefined') {
     const p = window.location.pathname;
     const isKnownRoute =
       p === '/' ||
       p === '/terms' ||
+      p === '/child-safety' ||
       p.startsWith('/meet/') ||
       p.startsWith('/invite/') ||
       p.startsWith('/auth/');
