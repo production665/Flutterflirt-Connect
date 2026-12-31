@@ -27,6 +27,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ initialMode = 'login', onC
   const handleSendOtp = async () => {
     setLoading(true);
     setError(null);
+    setResetSuccessMsg(null);
     try {
       await apiRequest('/auth/send-otp', {
         method: 'POST',
@@ -71,6 +72,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ initialMode = 'login', onC
         });
         setResetSuccessMsg(res.message || 'Password reset successfully. Please sign in.');
         setForgotMode('none');
+        setPassword('');
         setResetCode('');
         setNewPassword('');
         setOtpSentMsg(null);
@@ -89,6 +91,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ initialMode = 'login', onC
 
     setLoading(true);
     setError(null);
+    setResetSuccessMsg(null);
     try {
       if (isLogin) {
         const res = await apiRequest('/auth/login', {
