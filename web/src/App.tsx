@@ -24,6 +24,7 @@ const CollaborationHubModal = lazy(() =>
 import { PollsModal } from './components/PollsModal';
 import { Toaster } from './components/Toaster';
 import { TermsPage } from './components/TermsPage';
+import { NotFoundPage } from './components/NotFoundPage';
 import { HuddlesView } from './components/HuddlesView';
 import { DirectoriesView } from './components/DirectoriesView';
 import { HuddleWidget } from './components/HuddleWidget';
@@ -575,6 +576,26 @@ export const App: React.FC = () => {
 
   if (typeof window !== 'undefined' && window.location.pathname === '/terms') {
     return <TermsPage />;
+  }
+
+  if (typeof window !== 'undefined') {
+    const p = window.location.pathname;
+    const isKnownRoute =
+      p === '/' ||
+      p === '/terms' ||
+      p.startsWith('/meet/') ||
+      p.startsWith('/invite/') ||
+      p.startsWith('/auth/');
+    if (!isKnownRoute) {
+      return (
+        <NotFoundPage
+          onGoHome={() => {
+            window.history.pushState({}, '', '/');
+            window.location.href = '/';
+          }}
+        />
+      );
+    }
   }
 
   if (instantMeetRoom) {

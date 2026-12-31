@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Terminal, ArrowRight, ShieldCheck, Mail, Lock, User as UserIcon, X } from 'lucide-react';
+import { Terminal, ArrowRight, ShieldCheck, Mail, Lock, User as UserIcon, X, Eye, EyeOff } from 'lucide-react';
 import { apiRequest } from '../api';
 import { User } from '../types';
 
@@ -22,6 +22,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({ initialMode = 'login', onC
   const [forgotMode, setForgotMode] = useState<'none' | 'request' | 'reset'>('none');
   const [resetCode, setResetCode] = useState('');
   const [newPassword, setNewPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
   const [resetSuccessMsg, setResetSuccessMsg] = useState<string | null>(null);
 
   const handleSendOtp = async () => {
@@ -170,7 +172,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ initialMode = 'login', onC
         </div>
 
         {/* Form Body */}
-        <form onSubmit={handleSubmit} className="p-8 space-y-4">
+        <form onSubmit={handleSubmit} autoComplete="off" className="p-8 space-y-4">
           {error && (
             <div className="p-3 text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded-xl flex items-center gap-2">
               <span className="font-bold">Error:</span> {error}
@@ -205,6 +207,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ initialMode = 'login', onC
               <input
                 type="email"
                 required
+                autoComplete="off"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="name@company.com"
@@ -242,14 +245,23 @@ export const AuthModal: React.FC<AuthModalProps> = ({ initialMode = 'login', onC
             <div className="relative flex items-center">
               <Lock className="absolute left-3 w-4 h-4 text-slate-400" />
               <input
-                type="password"
+                type={showPassword ? 'text' : 'password'}
                 required
                 minLength={8}
+                autoComplete="new-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••••••"
-                className="w-full pl-9 pr-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition-all"
+                className="w-full pl-9 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 transition-all"
               />
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                className="absolute right-3 p-1 text-slate-400 hover:text-slate-600 cursor-pointer"
+                title={showPassword ? 'Hide password' : 'Show password'}
+              >
+                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
             </div>
           </div>
           )}
@@ -274,15 +286,26 @@ export const AuthModal: React.FC<AuthModalProps> = ({ initialMode = 'login', onC
                 <label className="block text-xs font-semibold tracking-wider text-slate-600 uppercase mb-1">
                   New Password
                 </label>
-                <input
-                  type="password"
-                  required
-                  minLength={6}
-                  value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
-                  placeholder="At least 6 characters"
-                  className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600"
-                />
+                <div className="relative flex items-center">
+                  <input
+                    type={showNewPassword ? 'text' : 'password'}
+                    required
+                    minLength={6}
+                    autoComplete="new-password"
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    placeholder="At least 6 characters"
+                    className="w-full pl-3.5 pr-10 py-2 bg-white border border-slate-200 rounded-xl text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowNewPassword((v) => !v)}
+                    className="absolute right-3 p-1 text-slate-400 hover:text-slate-600 cursor-pointer"
+                    title={showNewPassword ? 'Hide password' : 'Show password'}
+                  >
+                    {showNewPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
               </div>
             </div>
           )}
