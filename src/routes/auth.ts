@@ -199,4 +199,33 @@ r.get('/google/callback', ah(async (req, res) => {
   res.redirect(`${frontendOrigin}/?${redirectParams.toString()}`);
 }));
 
+r.post('/forgot-password', authLimiter, ah(async (req, res) => {
+  const { email } = z.object({ email: z.string().email() }).parse(req.body);
+  const norm = email.toLowerCase().trim();
+  const user = await one<{ id: string }>(`SELECT id FROM users WHERE lower(email) = $1`, [norm]);
+  if (user) {
+    const code = String(Math.floor(100000 + Math.random() * 900000));
+    await redis.set(`reset:${norm}`, code, 'EX', 600);
+    await sendOtpEmail({ to: norm, code });
+  }
+  res.json({ ok: true, message: 'If an account exists, a 6-digit reset code has been sent to your email.' });
+}));
+
+r.post('/reset-password', authLimiter, ah(async (req, res) => {
+  const { email, code, new_password } = z.object({
+    email: z.string().email(),
+    code: z.string().min(4).max(10),
+    new_password: z.string().min(6).max(128),
+  }).parse(req.body);
+  const norm = email.toLowerCase().trim();
+  const saved = await redis.get(`reset:${norm}`);
+  if (!saved || saved !== code.trim()) {
+    return res.status(400).json({ error: 'Invalid or expired reset code' });
+  }
+  const hash = await bcrypt.hash(new_password, 12);
+  await query(`UPDATE users SET password_hash = $1 WHERE lower(email) = $2`, [hash, norm]);
+  await redis.del(`reset:${norm}`);
+  res.json({ ok: true, message: 'Password reset successfully. You can now sign in.' });
+}));
+
 export default r;

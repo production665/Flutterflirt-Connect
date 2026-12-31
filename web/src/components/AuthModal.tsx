@@ -19,6 +19,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({ initialMode = 'login', onC
   const [otpStep, setOtpStep] = useState(false);
   const [otpCode, setOtpCode] = useState('');
   const [otpSentMsg, setOtpSentMsg] = useState<string | null>(null);
+  const [forgotMode, setForgotMode] = useState<'none' | 'request' | 'reset'>('none');
+  const [resetCode, setResetCode] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [resetSuccessMsg, setResetSuccessMsg] = useState<string | null>(null);
 
   const handleSendOtp = async () => {
     setLoading(true);
@@ -39,6 +43,45 @@ export const AuthModal: React.FC<AuthModalProps> = ({ initialMode = 'login', onC
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (forgotMode === 'request') {
+      setLoading(true);
+      setError(null);
+      try {
+        const res = await apiRequest<{ ok: boolean; message: string }>('/auth/forgot-password', {
+          method: 'POST',
+          body: JSON.stringify({ email }),
+        });
+        setOtpSentMsg(res.message || `We sent a 6-digit reset code to ${email}`);
+        setForgotMode('reset');
+      } catch (err: any) {
+        setError(err.message || 'Failed to send reset code');
+      } finally {
+        setLoading(false);
+      }
+      return;
+    }
+
+    if (forgotMode === 'reset') {
+      setLoading(true);
+      setError(null);
+      try {
+        const res = await apiRequest<{ ok: boolean; message: string }>('/auth/reset-password', {
+          method: 'POST',
+          body: JSON.stringify({ email, code: resetCode.trim(), new_password: newPassword }),
+        });
+        setResetSuccessMsg(res.message || 'Password reset successfully. Please sign in.');
+        setForgotMode('none');
+        setResetCode('');
+        setNewPassword('');
+        setOtpSentMsg(null);
+      } catch (err: any) {
+        setError(err.message || 'Failed to reset password');
+      } finally {
+        setLoading(false);
+      }
+      return;
+    }
+
     if (!isLogin && !otpStep) {
       await handleSendOtp();
       return;
@@ -167,10 +210,32 @@ export const AuthModal: React.FC<AuthModalProps> = ({ initialMode = 'login', onC
             </div>
           </div>
 
+          {resetSuccessMsg && (
+            <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-700 font-medium">
+              {resetSuccessMsg}
+            </div>
+          )}
+
+          {forgotMode === 'none' && (
           <div>
-            <label className="block text-xs font-semibold tracking-wider text-slate-600 uppercase mb-1.5">
-              Password
-            </label>
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="block text-xs font-semibold tracking-wider text-slate-600 uppercase">
+                Password
+              </label>
+              {isLogin && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setForgotMode('request');
+                    setError(null);
+                    setResetSuccessMsg(null);
+                  }}
+                  className="text-xs font-semibold text-indigo-600 hover:text-indigo-500 cursor-pointer"
+                >
+                  Forgot password?
+                </button>
+              )}
+            </div>
             <div className="relative flex items-center">
               <Lock className="absolute left-3 w-4 h-4 text-slate-400" />
               <input
@@ -184,6 +249,55 @@ export const AuthModal: React.FC<AuthModalProps> = ({ initialMode = 'login', onC
               />
             </div>
           </div>
+          )}
+
+          {forgotMode === 'reset' && (
+            <div className="p-4 bg-indigo-50/70 border border-indigo-200 rounded-xl space-y-3">
+              {otpSentMsg && <p className="text-xs text-indigo-900 font-medium">{otpSentMsg}</p>}
+              <div>
+                <label className="block text-xs font-semibold tracking-wider text-slate-600 uppercase mb-1">
+                  6-Digit Reset Code
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={resetCode}
+                  onChange={(e) => setResetCode(e.target.value)}
+                  placeholder="123456"
+                  className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold tracking-wider text-slate-600 uppercase mb-1">
+                  New Password
+                </label>
+                <input
+                  type="password"
+                  required
+                  minLength={6}
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  placeholder="At least 6 characters"
+                  className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600"
+                />
+              </div>
+            </div>
+          )}
+
+          {forgotMode !== 'none' && (
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={() => {
+                  setForgotMode('none');
+                  setError(null);
+                }}
+                className="text-xs font-semibold text-slate-500 hover:text-slate-700 cursor-pointer"
+              >
+                ← Back to Sign in
+              </button>
+            </div>
+          )}
 
           {otpStep && (
             <div className="p-4 bg-indigo-50/70 border border-indigo-200 rounded-xl space-y-3">
