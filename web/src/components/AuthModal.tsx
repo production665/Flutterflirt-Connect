@@ -270,17 +270,46 @@ export const AuthModal: React.FC<AuthModalProps> = ({ initialMode = 'login', onC
             <div className="p-4 bg-indigo-50/70 border border-indigo-200 rounded-xl space-y-3">
               {otpSentMsg && <p className="text-xs text-indigo-900 font-medium">{otpSentMsg}</p>}
               <div>
-                <label className="block text-xs font-semibold tracking-wider text-slate-600 uppercase mb-1">
+                <label className="block text-xs font-semibold tracking-wider text-slate-600 uppercase mb-2">
                   6-Digit Reset Code
                 </label>
-                <input
-                  type="text"
-                  required
-                  value={resetCode}
-                  onChange={(e) => setResetCode(e.target.value)}
-                  placeholder="123456"
-                  className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600"
-                />
+                <div className="grid grid-cols-6 gap-2">
+                  {Array.from({ length: 6 }).map((_, idx) => (
+                    <input
+                      key={idx}
+                      id={`reset-otp-${idx}`}
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={1}
+                      autoComplete="off"
+                      value={resetCode[idx] || ''}
+                      onChange={(e) => {
+                        const val = e.target.value.replace(/\D/g, '').slice(-1);
+                        const arr = Array.from({ length: 6 }, (_, i) => resetCode[i] || '');
+                        arr[idx] = val;
+                        setResetCode(arr.join(''));
+                        if (val && idx < 5) {
+                          document.getElementById(`reset-otp-${idx + 1}`)?.focus();
+                        }
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Backspace' && !resetCode[idx] && idx > 0) {
+                          document.getElementById(`reset-otp-${idx - 1}`)?.focus();
+                        }
+                      }}
+                      onPaste={(e) => {
+                        e.preventDefault();
+                        const pasted = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6);
+                        if (pasted) {
+                          setResetCode(pasted);
+                          const nextIdx = Math.min(pasted.length, 5);
+                          document.getElementById(`reset-otp-${nextIdx}`)?.focus();
+                        }
+                      }}
+                      className="w-full h-11 text-center font-mono text-lg font-bold bg-white border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-600 transition-all"
+                    />
+                  ))}
+                </div>
               </div>
               <div>
                 <label className="block text-xs font-semibold tracking-wider text-slate-600 uppercase mb-1">
@@ -290,11 +319,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({ initialMode = 'login', onC
                   <input
                     type={showNewPassword ? 'text' : 'password'}
                     required
-                    minLength={6}
+                    minLength={8}
                     autoComplete="new-password"
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
-                    placeholder="At least 6 characters"
+                    placeholder="At least 8 characters"
                     className="w-full pl-3.5 pr-10 py-2 bg-white border border-slate-200 rounded-xl text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600"
                   />
                   <button
@@ -375,6 +404,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({ initialMode = 'login', onC
                   : otpStep
                   ? 'Verifying...'
                   : 'Sending code...'
+                : forgotMode === 'request'
+                ? 'Send Reset Code'
+                : forgotMode === 'reset'
+                ? 'Reset Password'
                 : isLogin
                 ? 'Sign In to Workspace'
                 : otpStep

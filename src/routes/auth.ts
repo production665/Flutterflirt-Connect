@@ -215,7 +215,7 @@ r.post('/reset-password', authLimiter, ah(async (req, res) => {
   const { email, code, new_password } = z.object({
     email: z.string().email(),
     code: z.string().min(4).max(10),
-    new_password: z.string().min(6).max(128),
+    new_password: z.string().min(8).max(128),
   }).parse(req.body);
   const norm = email.toLowerCase().trim();
   const saved = await redis.get(`reset:${norm}`);
