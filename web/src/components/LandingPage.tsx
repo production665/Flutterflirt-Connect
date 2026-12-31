@@ -429,6 +429,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <a href="/terms" className="hover:text-indigo-600 font-medium transition-colors">
               Terms & Conditions
             </a>
+            <a href="/privacy-policy" className="hover:text-indigo-600 font-medium transition-colors">
+              Privacy Policy
+            </a>
             <a href="/child-safety" className="hover:text-indigo-600 font-medium transition-colors">
               Child Safety
             </a>
