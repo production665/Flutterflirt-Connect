@@ -148,7 +148,7 @@ export const ProfilePanel: React.FC<ProfilePanelProps> = ({
       : 'Active';
 
   const content = (
-    <div className="flex flex-col h-full bg-white">
+    <div className="flex flex-col flex-1 min-h-0 h-full bg-white">
       {/* Header */}
       <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-200 flex-shrink-0">
         <h3 className="font-bold text-slate-900 text-base">
